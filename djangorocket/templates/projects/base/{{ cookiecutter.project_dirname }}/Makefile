@@ -103,5 +103,5 @@ linttemplates:
 
 # Format templates code
 formattemplates:
-	@echo "${LIGHT_CYAN}Linting Django HTML code...${NO_COLOR}"
+	@echo "${LIGHT_CYAN}Formatting Django HTML code...${NO_COLOR}"
 	djlint src/ --extension=html --reformat

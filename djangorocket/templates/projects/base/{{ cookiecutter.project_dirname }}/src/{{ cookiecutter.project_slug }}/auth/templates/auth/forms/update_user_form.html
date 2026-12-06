@@ -13,7 +13,7 @@
                    type="text"
                    value="{{ form.name.value|default_if_none:'' }}"
                    placeholder="{{ form.name.field.widget.attrs.placeholder }}"
-                   class="block w-full input">
+                   class="block w-full input" />
         </div>
         {% if form.errors.name %}
             <ul class="pt-0.5">

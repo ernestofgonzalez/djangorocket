@@ -115,10 +115,15 @@ format:
 	isort .
 	black .
 
-# Lint templates code
+# Lint templates code. This bakes a throwaway project and lints that, rather
+# than $(TEMPLATES_DIR) -- the sources splice the project slug in mid-tag, which
+# djlint's parser reads as malformed HTML and reports a different invented set
+# of findings in every release. tools/lint_templates.py has the detail;
+# `make formattemplates` below still works on the sources, which is where an
+# edit has to land.
 linttemplates:
 	@echo "${LIGHT_CYAN}Linting Django HTML code...${NO_COLOR}"
-	djlint "$(TEMPLATES_DIR)" --extension=html --lint
+	$(PYTHON) tools/lint_templates.py
 
 # Format templates code
 formattemplates:

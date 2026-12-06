@@ -25,3 +25,8 @@ exclude = '''
 [tool.djlint]
 profile = "django"
 exclude = "pyinstrument_profiles/"
+# Two rules djlint ships but leaves off by default since 1.39. The templates
+# here satisfy both -- every void tag self closes, every endblock names its
+# block -- so turning them on keeps that true as the project grows rather than
+# letting it drift back. Drop either code to opt out.
+include = "H017,T003"

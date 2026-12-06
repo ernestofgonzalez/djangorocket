@@ -1,4 +1,10 @@
 black==26.10.1
 flake8==7.4.1
 isort==9.0.2
-djlint==1.19.7
+# Newest djlint that still supports Python 3.10 (1.46.5 raised its floor to
+# 3.11). The bump was not optional: djlint 1.19.7 requires `pathspec<0.11.0`
+# and black 26.10.1 requires `pathspec>=1.0.0`, so with the two pinned together
+# `pip install -r requirements/requirements-linting.txt` failed to resolve at
+# all -- which is why `make linttemplates` could only run against a djlint
+# installed separately from black.
+djlint==1.46.4

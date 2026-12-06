@@ -1,4 +1,10 @@
 black==26.10.1
 flake8==7.4.1
 isort==9.0.2
-djlint==1.19.7
+# Newest djlint that still supports this project's Python floor (3.10, per
+# runtime.txt); 1.46.5 raised it to 3.11. The bump was not optional: djlint
+# 1.19.7 requires `pathspec<0.11.0` and black 26.10.1 requires
+# `pathspec>=1.0.0`, so with the two pinned together this file could not
+# resolve -- and because the root requirements.txt includes it, that broke
+# `make bootstrap` outright, not just `make lint`.
+djlint==1.46.4

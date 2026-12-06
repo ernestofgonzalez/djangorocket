@@ -4,6 +4,7 @@ These only need cookiecutter (a core dependency), so they run as part of the
 normal ``pytest`` invocation and give quick feedback that the template renders.
 """
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -116,6 +117,36 @@ def test_no_unrendered_cookiecutter_tokens(baked_project):
         if "cookiecutter" in p.name
     ]
     assert not path_offenders, f"unrendered tokens in paths: {path_offenders}"
+
+
+def test_template_tags_survive_on_one_line(baked_project):
+    """No rendered Django tag may be split across a newline.
+
+    Django's tokenizer matches ``{% ... %}`` without ``re.DOTALL``, so a tag
+    broken over two lines is not a tag at all -- it renders as literal text,
+    silently. The templates interpolate the project slug by leaving the
+    ``{% raw %}`` block mid-tag, and three of those splices used to put the
+    ``{% endraw %}`` on its own line. Two were inside a block and shipped: the
+    account- and security-settings forms rendered ``action="{% url '...' %}"``
+    verbatim, so submitting either one went nowhere. The third was a
+    ``{% load %}`` sitting outside any block of an extending template, which
+    Django discards -- harmless only because ``settings.TEMPLATES`` already
+    registers those two libraries as ``builtins``.
+    """
+    offenders = []
+    for path, text in _iter_text_files(baked_project):
+        if path.suffix != ".html":
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            # Whatever is left once every complete construct on the line is
+            # removed: an opener here had no closer before the newline.
+            if re.search(r"{%|{{", re.sub(r"{%.*?%}|{{.*?}}|{#.*?#}", "", line)):
+                offenders.append(
+                    "{0}:{1}: {2}".format(
+                        path.relative_to(baked_project), number, line.strip()
+                    )
+                )
+    assert not offenders, "template tags split over a newline:\n" + "\n".join(offenders)
 
 
 def test_settings_reference_rendered_slug(baked_project):
