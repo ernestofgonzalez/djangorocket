@@ -1,0 +1,272 @@
+{% raw %}
+{% comment %}
+    Tooltip — a short label that appears beside a control on hover and on
+    keyboard focus. Use it to name an icon-only button or to say why a control
+    is unavailable; never for anything the reader must see to finish the task.
+
+    Usage
+    -----
+        {% include "components/ui/tooltip/tooltip.html" with label="Search" text="Search everything" shortcut="⌘K" side="right" %}
+
+    Props
+    -----
+    text            Required. The tooltip's content: a few words, no punctuation
+                    needed.
+    label           Optional. Text of the built-in trigger button. Give this or
+                    trigger_html.
+    trigger_html    Optional. Your own trigger markup, used instead of the
+                    built-in button. Mark it safe.
+    side            Optional. "top", "right", "bottom" or "left" of the trigger.
+                    Defaults to "top".
+    shortcut        Optional. A keyboard hint shown after the text. Display
+                    only: bind the key yourself.
+    disabled        Optional. True disables the built-in trigger. The tooltip
+                    still shows on hover, to explain why. Defaults to False.
+    tooltip_id      Optional. DOM id of the tooltip. Set it when a page has more
+                    than one. Defaults to "tooltip".
+    omit_assets     Optional. True skips the <style>/<script> block. Pass it on
+                    every include after the first one on a page. Defaults to
+                    False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-input, --color-muted, --color-primary,
+    --color-primary-contrast, --color-ring, --font-body, --font-mono,
+    --radius-md), each with a fallback baked in, so the component looks right on
+    a page that does not define them and follows the theme on a page that does.
+    Dark fallbacks apply under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-tooltip {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-tip-ink: var(--color-text, #0a0a0a);
+        --dr-tip-edge: var(--color-input, #d4d4d4);
+        --dr-tip-muted: var(--color-muted, #f5f5f5);
+        --dr-tip-primary: var(--color-primary, #171717);
+        --dr-tip-on-primary: var(--color-primary-contrast, #fafafa);
+        --dr-tip-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-tip-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-tip-font-mono: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+        --dr-tip-radius: var(--radius-md, 8px);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-tooltip {
+        --dr-tip-ink: var(--color-text, #fafafa);
+        --dr-tip-edge: var(--color-input, #3a3a3a);
+        --dr-tip-muted: var(--color-muted, #1c1c1c);
+        --dr-tip-primary: var(--color-primary, #fafafa);
+        --dr-tip-on-primary: var(--color-primary-contrast, #0a0a0a);
+        --dr-tip-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-tooltip {
+        position: relative;
+        display: inline-flex;
+        font-family: var(--dr-tip-font);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .dr-tooltip,
+    .dr-tooltip *,
+    .dr-tooltip *::before,
+    .dr-tooltip *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-tooltip__trigger {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 16px;
+        background: transparent;
+        border: 1px solid var(--dr-tip-edge);
+        border-radius: var(--dr-tip-radius);
+        font: inherit;
+        font-weight: 500;
+        color: var(--dr-tip-ink);
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-tooltip__trigger:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-tip-ring);
+    }
+
+    /* aria-disabled rather than disabled: a disabled button receives no pointer
+       events and no focus, so its tooltip could never open. */
+    .dr-tooltip__trigger[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .dr-tooltip__trigger:hover:not([aria-disabled="true"]) {
+            background: var(--dr-tip-muted);
+        }
+    }
+
+    .dr-tooltip__bubble {
+        position: absolute;
+        z-index: 60;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: max-content;
+        max-width: 240px;
+        padding: 6px 10px;
+        background: var(--dr-tip-primary);
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--dr-tip-on-primary);
+        visibility: hidden;
+    }
+
+    .dr-tooltip:hover .dr-tooltip__bubble,
+    .dr-tooltip:focus-within .dr-tooltip__bubble {
+        visibility: visible;
+    }
+
+    .dr-tooltip[data-dr-tooltip-dismissed] .dr-tooltip__bubble {
+        visibility: hidden;
+    }
+
+    /* The arrow: a square turned 45 degrees, half tucked under the bubble. */
+    .dr-tooltip__bubble::after {
+        content: "";
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: inherit;
+        transform: rotate(45deg);
+    }
+
+    .dr-tooltip--top .dr-tooltip__bubble {
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .dr-tooltip--top .dr-tooltip__bubble::after {
+        bottom: -4px;
+        left: calc(50% - 4px);
+    }
+
+    .dr-tooltip--bottom .dr-tooltip__bubble {
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .dr-tooltip--bottom .dr-tooltip__bubble::after {
+        top: -4px;
+        left: calc(50% - 4px);
+    }
+
+    .dr-tooltip--right .dr-tooltip__bubble {
+        left: calc(100% + 8px);
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .dr-tooltip--right .dr-tooltip__bubble::after {
+        left: -4px;
+        top: calc(50% - 4px);
+    }
+
+    .dr-tooltip--left .dr-tooltip__bubble {
+        right: calc(100% + 8px);
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .dr-tooltip--left .dr-tooltip__bubble::after {
+        right: -4px;
+        top: calc(50% - 4px);
+    }
+
+    @media (pointer: coarse) {
+        .dr-tooltip__trigger {
+            min-height: 44px;
+        }
+    }
+
+    .dr-tooltip__kbd {
+        padding: 1px 5px;
+        background: var(--dr-tip-on-primary);
+        border-radius: 4px;
+        font-family: var(--dr-tip-font-mono);
+        font-size: 11px;
+        color: var(--dr-tip-primary);
+    }
+    </style>
+{% endif %}
+{% with tip_id=tooltip_id|default:"tooltip" %}
+    <span class="dr-tooltip dr-tooltip--{{ side|default:"top" }}" data-dr-tooltip>
+        {% if trigger_html %}
+            {{ trigger_html }}
+        {% else %}
+            <button type="button"
+                    class="dr-tooltip__trigger"
+                    aria-describedby="{{ tip_id }}"
+                    {% if disabled %}aria-disabled="true"{% endif %}>{{ label }}</button>
+        {% endif %}
+        <span class="dr-tooltip__bubble" role="tooltip" id="{{ tip_id }}">
+            {{ text }}
+            {% if shortcut %}<kbd class="dr-tooltip__kbd">{{ shortcut }}</kbd>{% endif %}
+        </span>
+    </span>
+{% endwith %}
+{% if not omit_assets %}
+    <script>
+    (function () {
+        if (window.__drTooltipReady) return;
+        window.__drTooltipReady = true;
+
+        var ROOT = "[data-dr-tooltip]";
+        var DISMISSED = "data-dr-tooltip-dismissed";
+
+        /* Escape hides whichever tooltips are showing, without moving focus, so a
+           reader can clear one that is covering what they want to see. */
+        document.addEventListener("keydown", function (event) {
+            if (event.key !== "Escape") return;
+            var showing = document.querySelectorAll(ROOT + ":hover, " + ROOT + ":focus-within");
+            Array.prototype.forEach.call(showing, function (root) {
+                root.setAttribute(DISMISSED, "");
+            });
+        });
+
+        /* The dismissal lasts until the reader leaves, so the next hover or focus
+           shows the tooltip again. */
+        function restore(event) {
+            var root = event.target && event.target.closest ? event.target.closest(ROOT) : null;
+            if (!root || !root.hasAttribute(DISMISSED)) return;
+            if (event.relatedTarget && root.contains(event.relatedTarget)) return;
+            root.removeAttribute(DISMISSED);
+        }
+
+        document.addEventListener("mouseout", restore);
+        document.addEventListener("focusout", restore);
+
+        /* The built-in trigger is aria-disabled, not disabled, so it can still be
+           hovered and focused; swallow the click it would otherwise deliver. */
+        document.addEventListener("click", function (event) {
+            var trigger = event.target && event.target.closest
+                ? event.target.closest('.dr-tooltip__trigger[aria-disabled="true"]')
+                : null;
+            if (trigger) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, true);
+    })();
+    </script>
+{% endif %}
+{% endraw %}

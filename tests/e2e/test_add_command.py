@@ -10,86 +10,15 @@ in the test environment), so - like ``test_scaffold.py`` - they run as part of
 the normal ``pytest`` invocation rather than behind ``--run-e2e``.
 """
 
-import importlib.util
-import shutil
-import subprocess
-import sys
 import zipfile
-from pathlib import Path
 
 import pytest
 
-from .conftest import REPO_ROOT
-
-UI_TEMPLATES = REPO_ROOT / "djangorocket" / "templates" / "ui"
-ZIP_TOOL = REPO_ROOT / "tools" / "zip_templates.py"
-
-# Where `add` writes a component inside a project's templates directory;
-# mirrors COMPONENTS_SUBDIR in djangorocket/components.py.
-COMPONENTS_SUBDIR = Path("components") / "ui"
+from .conftest import COMPONENTS_SUBDIR, UI_COMPONENTS
+from .conftest import run_add as _run_add
 
 
-def _djangorocket_cli():
-    """Locate the installed ``djangorocket`` console script."""
-    found = shutil.which("djangorocket")
-    if found:
-        return found
-    # Console scripts are installed alongside the interpreter running the tests.
-    candidate = Path(sys.executable).parent / "djangorocket"
-    return str(candidate) if candidate.exists() else None
-
-
-def _run_add(*args, cwd):
-    """Run ``djangorocket add ...`` via the real console script.
-
-    Stdin is empty on purpose: ``add`` must not ask anything, so any prompt it
-    grows back hits EOF and fails the calling test instead of passing on a
-    default that was never typed. Stderr is folded into stdout because a failure
-    is reported there (``click`` writes a ``ClickException`` to stderr), and
-    tests assert on the message as well as the exit code.
-    """
-    cli = _djangorocket_cli()
-    if cli is None:
-        pytest.skip("djangorocket console script not found")
-    return subprocess.run(
-        [cli, "add", *args],
-        cwd=str(cwd),
-        input="",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
-
-
-@pytest.fixture(scope="session")
-def ui_zips():
-    """Regenerate every packaged UI template zip from source via the project tool.
-
-    ``add`` loads these zips through ``importlib.resources``; they are gitignored
-    build artifacts that ``setup.py`` rebuilds on install. Regenerating them here
-    keeps the tests hermetic and also exercises the packaging tool end to end.
-    Every template is zipped, not just the one under test, so ``add``'s component
-    lookup sees the same set a real install ships.
-    """
-    spec = importlib.util.spec_from_file_location("zip_templates", ZIP_TOOL)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-
-    zips = {}
-    for template in sorted(p for p in UI_TEMPLATES.iterdir() if p.is_dir()):
-        if not (template / "cookiecutter.json").is_file():
-            continue
-        module.zip_template(str(template))
-        zip_path = template.with_suffix(".zip")
-        assert zip_path.is_file()
-        zips[template.name] = zip_path
-
-    # Both shipped components must be there, or a passing suite means nothing.
-    assert {"accordion", "button"} <= set(zips), sorted(zips)
-    return zips
-
-
-@pytest.mark.parametrize("component", ["accordion", "button"])
+@pytest.mark.parametrize("component", UI_COMPONENTS)
 def test_packaged_zip_starts_with_top_level_dir(ui_zips, component):
     """cookiecutter unpacks a zip by treating ``namelist()[0]`` as the project
     root, so the first entry must be the single top-level ``<component>/``

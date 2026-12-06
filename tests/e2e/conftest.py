@@ -6,6 +6,7 @@ heavy dependencies (``psycopg2``, ``boto3``, ``opensearch-py`` ...) we build a
 dedicated virtualenv once per test session and reuse it across the e2e tests.
 """
 
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -19,6 +20,38 @@ from cookiecutter.main import cookiecutter
 # tests/e2e/conftest.py -> repo root is two levels up.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BASE_TEMPLATE = REPO_ROOT / "djangorocket" / "templates" / "projects" / "base"
+UI_TEMPLATES = REPO_ROOT / "djangorocket" / "templates" / "ui"
+ZIP_TOOL = REPO_ROOT / "tools" / "zip_templates.py"
+
+# Where `add` writes a component inside a project's templates directory;
+# mirrors COMPONENTS_SUBDIR in djangorocket/components.py.
+COMPONENTS_SUBDIR = Path("components") / "ui"
+
+# Every component the UI kit ships. Listed by hand on purpose: a template
+# directory that goes missing, or one added without a sample render in
+# ``test_ui_components.py``, fails the suite instead of passing unnoticed.
+UI_COMPONENTS = (
+    "accordion",
+    "alert",
+    "avatar",
+    "badge",
+    "breadcrumb",
+    "button",
+    "card",
+    "checkbox",
+    "dialog",
+    "dropdown-menu",
+    "input",
+    "pagination",
+    "radio-group",
+    "select",
+    "switch",
+    "table",
+    "tabs",
+    "textarea",
+    "toast",
+    "tooltip",
+)
 
 # Minimal environment needed to import the generated ``settings.py`` and run
 # ``manage.py`` against a fresh scaffold. Several of these are *mandatory*:
@@ -160,3 +193,63 @@ def project_venv(baked_project, tmp_path_factory):
     env = {**os.environ, **GENERATED_PROJECT_ENV}
     env.pop("PYTHONPATH", None)  # don't leak the outer env into the inner venv
     return VenvProject(python=python, project_dir=baked_project, env=env)
+
+
+def djangorocket_cli():
+    """Locate the installed ``djangorocket`` console script."""
+    found = shutil.which("djangorocket")
+    if found:
+        return found
+    # Console scripts are installed alongside the interpreter running the tests.
+    candidate = Path(sys.executable).parent / "djangorocket"
+    return str(candidate) if candidate.exists() else None
+
+
+def run_add(*args, cwd):
+    """Run ``djangorocket add ...`` via the real console script.
+
+    Stdin is empty on purpose: ``add`` must not ask anything, so any prompt it
+    grows back hits EOF and fails the calling test instead of passing on a
+    default that was never typed. Stderr is folded into stdout because a failure
+    is reported there (``click`` writes a ``ClickException`` to stderr), and
+    tests assert on the message as well as the exit code.
+    """
+    cli = djangorocket_cli()
+    if cli is None:
+        pytest.skip("djangorocket console script not found")
+    return subprocess.run(
+        [cli, "add", *args],
+        cwd=str(cwd),
+        input="",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+
+
+@pytest.fixture(scope="session")
+def ui_zips():
+    """Regenerate every packaged UI template zip from source via the project tool.
+
+    ``add`` loads these zips through ``importlib.resources``; they are gitignored
+    build artifacts that ``setup.py`` rebuilds on install. Regenerating them here
+    keeps the tests hermetic and also exercises the packaging tool end to end.
+    Every template is zipped, not just the one under test, so ``add``'s component
+    lookup sees the same set a real install ships.
+    """
+    spec = importlib.util.spec_from_file_location("zip_templates", ZIP_TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    zips = {}
+    for template in sorted(p for p in UI_TEMPLATES.iterdir() if p.is_dir()):
+        if not (template / "cookiecutter.json").is_file():
+            continue
+        module.zip_template(str(template))
+        zip_path = template.with_suffix(".zip")
+        assert zip_path.is_file()
+        zips[template.name] = zip_path
+
+    # Every shipped component must be there, or a passing suite means nothing.
+    assert set(UI_COMPONENTS) <= set(zips), sorted(zips)
+    return zips

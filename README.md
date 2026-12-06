@@ -66,11 +66,20 @@ Each component lands in the project's templates directory under `components/ui/`
 {% include "components/ui/accordion/accordion.html" with title="Questions" items=faq_items %}
 ```
 
-`accordion` and `button` ship today; name several at once to install them together:
+Twenty components ship today; name several at once to install them together:
 
 ```bash
-$ djangorocket add accordion button
+$ djangorocket add button input select dialog toast
 ```
+
+| | |
+| --- | --- |
+| Forms | `button`, `input`, `textarea`, `select`, `checkbox`, `radio-group`, `switch` |
+| Display | `badge`, `avatar`, `card`, `table` |
+| Feedback and overlays | `alert`, `dialog`, `dropdown-menu`, `tooltip`, `toast` |
+| Navigation | `tabs`, `accordion`, `breadcrumb`, `pagination` |
+
+They share one neutral look and read the same CSS custom properties (`--color-text`, `--color-primary`, `--radius-md`, `--font-body`, …), each with a fallback, so they render correctly on a page that defines none of them and follow your theme on a page that does. Put `class="dark"` or `data-theme="dark"` on an ancestor to switch the fallbacks to the dark palette. Each component's README, under [`djangorocket/templates/ui/`](djangorocket/templates/ui/), lists its props and the properties it reads.
 
 Components go to the first directory in your settings' `TEMPLATES['DIRS']`. Pass `--templates-dir` to name another templates root; they still land under `components/ui/` inside it.
 

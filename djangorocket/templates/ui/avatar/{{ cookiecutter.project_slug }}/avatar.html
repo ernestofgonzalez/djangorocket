@@ -1,0 +1,207 @@
+{% raw %}
+{% comment %}
+    Avatar — a person or workspace, shown as a photo, as initials when there is
+    no photo, and as a generic glyph when there is neither.
+
+    Usage
+    -----
+        {% include "components/ui/avatar/avatar.html" with name=user.get_full_name src=user.avatar_url %}
+
+    Props
+    -----
+    name            Optional. Who it is. Becomes the accessible name, and its
+                    first two letters are the initials when none are given.
+    src             Optional. Image URL. Leave it off to fall back to initials.
+    initials        Optional. One or two characters shown when there is no
+                    image, e.g. "AK". Also used for an overflow count such as
+                    "+3".
+    size            Optional. "xs" (24px), "sm" (32px), "md" (40px) or "lg"
+                    (48px). Defaults to "md".
+    shape           Optional. "circle" for people, "square" for workspaces and
+                    organisations. Defaults to "circle".
+    solid           Optional. True fills the fallback with the primary color,
+                    for a workspace mark. Defaults to False.
+    muted           Optional. True quiets the fallback, for an overflow count at
+                    the end of a group. Defaults to False.
+    status          Optional. A corner mark: "online", "busy" or "offline".
+    status_label    Optional. How the status is announced. Defaults to status.
+    alt             Optional. Alternative text for the image. Pass an empty
+                    string when the name is printed beside the avatar. Defaults
+                    to name.
+    extra_classes   Optional. Appended to the class list, as a layout hook.
+    omit_assets     Optional. True skips the <style> block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-muted, --color-secondary,
+    --color-surface, --color-primary, --color-primary-contrast, --color-success,
+    --color-danger, --font-body), each with a fallback baked in, so the
+    component looks right on a page that does not define them and follows the
+    theme on a page that does. Dark fallbacks apply under an ancestor with .dark
+    or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-avatar {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-avt-ink: var(--color-text, #0a0a0a);
+        --dr-avt-muted-ink: var(--color-text-muted, #636363);
+        --dr-avt-muted: var(--color-muted, #f5f5f5);
+        --dr-avt-secondary: var(--color-secondary, #f0f0f0);
+        --dr-avt-surface: var(--color-surface, #ffffff);
+        --dr-avt-primary: var(--color-primary, #171717);
+        --dr-avt-on-primary: var(--color-primary-contrast, #fafafa);
+        --dr-avt-success: var(--color-success, #047857);
+        --dr-avt-danger: var(--color-danger, #c81e1e);
+        --dr-avt-font: var(--font-body, "Geist", system-ui, sans-serif);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-avatar {
+        --dr-avt-ink: var(--color-text, #fafafa);
+        --dr-avt-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-avt-muted: var(--color-muted, #1c1c1c);
+        --dr-avt-secondary: var(--color-secondary, #262626);
+        --dr-avt-surface: var(--color-surface, #111111);
+        --dr-avt-primary: var(--color-primary, #fafafa);
+        --dr-avt-on-primary: var(--color-primary-contrast, #0a0a0a);
+        --dr-avt-success: var(--color-success, #34d399);
+        --dr-avt-danger: var(--color-danger, #f87171);
+    }
+
+    .dr-avatar {
+        --dr-avt-size: 40px;
+        --dr-avt-text: 14px;
+
+        position: relative;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--dr-avt-size);
+        height: var(--dr-avt-size);
+        border-radius: 999px;
+        background: var(--dr-avt-secondary);
+        font-family: var(--dr-avt-font);
+        font-size: var(--dr-avt-text);
+        font-weight: 500;
+        line-height: 1;
+        color: var(--dr-avt-ink);
+        vertical-align: middle;
+        box-sizing: border-box;
+    }
+
+    .dr-avatar--xs {
+        --dr-avt-size: 24px;
+        --dr-avt-text: 10px;
+    }
+
+    .dr-avatar--sm {
+        --dr-avt-size: 32px;
+        --dr-avt-text: 12px;
+    }
+
+    .dr-avatar--lg {
+        --dr-avt-size: 48px;
+        --dr-avt-text: 16px;
+    }
+
+    .dr-avatar--square {
+        border-radius: 8px;
+    }
+
+    .dr-avatar--solid {
+        background: var(--dr-avt-primary);
+        color: var(--dr-avt-on-primary);
+        font-weight: 600;
+    }
+
+    .dr-avatar--muted {
+        background: var(--dr-avt-muted);
+        color: var(--dr-avt-muted-ink);
+    }
+
+    .dr-avatar__image {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+    }
+
+    .dr-avatar__glyph {
+        width: 50%;
+        height: 50%;
+        color: var(--dr-avt-muted-ink);
+    }
+
+    /* — status — a ring of the surface color lifts it off the avatar — */
+
+    .dr-avatar__status {
+        position: absolute;
+        right: -1px;
+        bottom: -1px;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--dr-avt-surface);
+        border-radius: 999px;
+        box-sizing: border-box;
+    }
+
+    .dr-avatar__status--online {
+        background: var(--dr-avt-success);
+    }
+
+    .dr-avatar__status--busy {
+        background: linear-gradient(var(--dr-avt-surface), var(--dr-avt-surface)) center / 6px 2px no-repeat var(--dr-avt-danger);
+    }
+
+    .dr-avatar__status--offline {
+        background: var(--dr-avt-surface);
+        box-shadow: inset 0 0 0 2px var(--dr-avt-muted-ink);
+    }
+
+    /* — group — */
+
+    .dr-avatar-group {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .dr-avatar-group .dr-avatar {
+        border: 2px solid var(--dr-avt-surface);
+    }
+
+    .dr-avatar-group .dr-avatar + .dr-avatar {
+        margin-left: -10px;
+    }
+    </style>
+{% endif %}
+<span class="dr-avatar dr-avatar--{{ size|default:"md" }}{% if shape == "square" %} dr-avatar--square{% endif %}{% if solid %} dr-avatar--solid{% endif %}{% if muted %} dr-avatar--muted{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+      {% if not src %}role="img" aria-label="{% firstof alt name "User" %}"{% endif %}>
+    {% if src %}
+        <img class="dr-avatar__image" src="{{ src }}" alt="{% if alt != None %}{{ alt }}{% else %}{{ name }}{% endif %}">
+    {% elif initials or name %}
+        <span aria-hidden="true">{% firstof initials name|slice:":2"|upper %}</span>
+    {% else %}
+        <svg class="dr-avatar__glyph"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" />
+        </svg>
+    {% endif %}
+    {% if status %}
+        <span class="dr-avatar__status dr-avatar__status--{{ status }}"
+              role="img"
+              aria-label="{{ status_label|default:status }}"></span>
+    {% endif %}
+</span>
+{% endraw %}

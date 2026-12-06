@@ -10,7 +10,7 @@ No motion: sections open and close instantly.
 $ djangorocket add accordion
 ```
 
-The template lands at `<templates_dir>/accordion/accordion.html`.
+The template lands at `<templates_dir>/components/ui/accordion/accordion.html`.
 
 ## Usage
 
@@ -47,8 +47,8 @@ faq_items = [
 | Prop | Default | What it does |
 | --- | --- | --- |
 | `items` | — | Required. The sections. See the item keys below. |
-| `title` | — | Section heading, beside the list on desktop and above it below that. |
-| `description` | — | A line under the heading. Hidden on mobile. |
+| `title` | — | Section heading, above the list. |
+| `description` | — | A line under the heading. |
 | `allow_multiple` | `False` | `True` lets several sections stay open at once. The default is single: opening one closes the other. |
 | `show_index` | `False` | `True` numbers the headers `01`, `02`, … The index is dropped on mobile. |
 | `icon_style` | `"chevron"` | `"chevron"` or `"plus"`. |
@@ -63,9 +63,9 @@ faq_items = [
 | --- | --- |
 | `title` | The header label. Wraps; never truncated. |
 | `body` | The panel content. Plain text — mark it safe to pass HTML. |
-| `meta` | Optional qualifier under the title on tablet and desktop. Use it to say why a disabled item is unavailable. |
+| `meta` | Optional qualifier under the title. Use it to say why a disabled item is unavailable. |
 | `open` | `True` renders this section open regardless of `open_index`. |
-| `disabled` | `True` dims the header to 45% and takes it out of the tab order and the arrow-key ring. |
+| `disabled` | `True` dims the header to 50% and takes it out of the tab order and the arrow-key ring. |
 | `id` | Becomes the panel's DOM id, so a URL fragment (`#billing`) opens that section on load. |
 
 ## More than one on a page
@@ -84,7 +84,7 @@ Each accordion keeps its own open state; single mode never reaches across.
 
 - **Expand & collapse.** Clicking anywhere on the header toggles its panel — the
   whole row is the target, not just the icon. Every section may be closed; none
-  is forced open.
+  is forced open. Under a fine pointer the label underlines on hover.
 - **No motion.** Panels appear and disappear instantly, and the glyph swaps in
   the same frame. Nothing transitions.
 - **Keyboard.** Tab moves between headers and into open panel content. Enter or
@@ -100,36 +100,38 @@ Each accordion keeps its own open state; single mode never reaches across.
 
 ## Theming
 
-Colors, type and spacing come from the design-system custom properties, each
+Colors, type and corners come from the design-system custom properties, each
 with a fallback baked in, so the component looks right on a page that defines
 none of them and follows the theme on a page that does:
 
-| Property | Falls back to |
-| --- | --- |
-| `--color-text` | `#201e1d` — headers, body, the outer rules |
-| `--color-accent` | `#ec3013` — the expanded icon and index, the focus ring |
-| `--color-divider` | `rgba(32, 30, 29, .4)` — the rule between items |
-| `--font-heading` | `"Archivo", system-ui, sans-serif` — headers |
-| `--font-body` | `"Archivo", system-ui, sans-serif` — panel copy |
-| `--space-1…8` | the 4 px scale — gaps and the index gutter |
+| Property | Falls back to | Dark fallback | Paints |
+| --- | --- | --- | --- |
+| `--color-text` | `#0a0a0a` | `#fafafa` | text |
+| `--color-text-muted` | `#636363` | `#a1a1a1` | secondary text |
+| `--color-divider` | `#e5e5e5` | `#262626` | rules and outlines |
+| `--color-ring` | `rgba(10, 10, 10, 0.14)` | `rgba(250, 250, 250, 0.2)` | the focus ring |
+| `--font-body` | `"Geist", system-ui, sans-serif` | — | type |
+| `--font-mono` | `"Geist Mono", ui-monospace, monospace` | — | shortcuts and code |
 
-Set them on `:root` (or on any ancestor) to retheme the component. The design it
-was built from sets Archivo; load it, or point `--font-heading` / `--font-body`
-at your own faces.
+Set them on `:root` (or on any ancestor) to retheme the component. The dark
+fallbacks apply under an ancestor carrying `.dark` or `data-theme="dark"`. The
+design sets Geist; load it, or point `--font-body` at your own face.
 
 ## Measurements
 
-| Property | Desktop ≥ 1024px | Tablet 640–1023px | Mobile < 640px |
-| --- | --- | --- | --- |
-| Header min-height | 64px | 56px | 48px |
-| Header padding (y) | 20px | 16px | 12px |
-| Title | 20 / 600 | 18 / 600 | 16 / 600 |
-| Icon / hit area | 20px in 40px | 20px in 40px | 20px in 44px |
-| Panel inset (left) | 0 | 0 | 0 |
-| Panel bottom padding | 24px | 20px | 16px |
-| Body | 15 / 1.6, max 68ch | 15 / 1.6, max 68ch | 15 / 1.6 |
-| Rules | 2px ink outer · 2px divider inner | Same | Same |
+| Property | Tablet and up ≥ 640px | Mobile < 640px |
+| --- | --- | --- |
+| Header min-height | 52px | 52px |
+| Header padding (y) | 16px | 16px |
+| Title | 14 / 500 | 14 / 500 |
+| Meta | 13 / 400, muted | 13 / 400, muted |
+| Icon | 16px, muted | 16px, muted |
+| Index | 12 mono, 24px gutter | hidden |
+| Panel inset (right) | 32px | 0 |
+| Panel bottom padding | 16px | 16px |
+| Body | 14 / 1.55, muted, max 68ch | 14 / 1.55, muted |
+| Rules | 1px divider between items | Same |
 
-Desktop sits in a 3-of-4 column span with the section title in column 1. Tablet
-stacks the title above. Mobile drops the index, the meta and the description,
-and grows the hit area to 44px.
+The list fills its container at every width, with the heading stacked above
+it. Mobile drops the index and the panel's right inset; the 52px header is the
+touch target.

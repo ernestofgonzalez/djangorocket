@@ -1,0 +1,180 @@
+{% raw %}
+{% comment %}
+    Badge — a small label for status, counts and categories. It describes the
+    thing beside it; it is not a control.
+
+    Usage
+    -----
+        {% include "components/ui/badge/badge.html" with label="Active" variant="outline" dot="success" %}
+
+    Props
+    -----
+    label           Required. One or two words, sentence case. Never truncated.
+    variant         Optional. "default" (solid), "secondary" (soft fill),
+                    "outline" or "destructive". Defaults to "default".
+    dot             Optional. A leading status mark: "success", "danger",
+                    "neutral" or "hollow". Each has its own shape or fill, so
+                    the status does not rest on hue alone.
+    mono            Optional. True sets the label in the mono face with a
+                    squarer corner, for versions, ids and tech names. Defaults
+                    to False.
+    href            Optional. Renders an <a> instead of a <span>, for a badge
+                    that links to a filtered view.
+    extra_classes   Optional. Appended to the class list, as a layout hook.
+    omit_assets     Optional. True skips the <style> block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-secondary, --color-input,
+    --color-primary, --color-primary-contrast, --color-success, --color-danger,
+    --color-danger-solid, --font-body, --font-mono), each with a fallback baked
+    in, so the component looks right on a page that does not define them and
+    follows the theme on a page that does. Dark fallbacks apply under an
+    ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-badge {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-bdg-ink: var(--color-text, #0a0a0a);
+        --dr-bdg-muted-ink: var(--color-text-muted, #636363);
+        --dr-bdg-secondary: var(--color-secondary, #f0f0f0);
+        --dr-bdg-edge: var(--color-input, #d4d4d4);
+        --dr-bdg-primary: var(--color-primary, #171717);
+        --dr-bdg-on-primary: var(--color-primary-contrast, #fafafa);
+        --dr-bdg-success: var(--color-success, #047857);
+        --dr-bdg-danger: var(--color-danger, #c81e1e);
+        --dr-bdg-danger-solid: var(--color-danger-solid, #dc2626);
+        --dr-bdg-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-bdg-font-mono: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-badge {
+        --dr-bdg-ink: var(--color-text, #fafafa);
+        --dr-bdg-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-bdg-secondary: var(--color-secondary, #262626);
+        --dr-bdg-edge: var(--color-input, #3a3a3a);
+        --dr-bdg-primary: var(--color-primary, #fafafa);
+        --dr-bdg-on-primary: var(--color-primary-contrast, #0a0a0a);
+        --dr-bdg-success: var(--color-success, #34d399);
+        --dr-bdg-danger: var(--color-danger, #f87171);
+    }
+
+    .dr-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 22px;
+        padding: 0 8px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-family: var(--dr-bdg-font);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+        text-decoration: none;
+        box-sizing: border-box;
+    }
+
+    .dr-badge--default {
+        background: var(--dr-bdg-primary);
+        color: var(--dr-bdg-on-primary);
+    }
+
+    .dr-badge--secondary {
+        background: var(--dr-bdg-secondary);
+        color: var(--dr-bdg-ink);
+    }
+
+    .dr-badge--outline {
+        border-color: var(--dr-bdg-edge);
+        color: var(--dr-bdg-ink);
+    }
+
+    .dr-badge--destructive {
+        background: var(--dr-bdg-danger-solid);
+        color: #ffffff;
+    }
+
+    .dr-badge--mono {
+        border-radius: 6px;
+        font-family: var(--dr-bdg-font-mono);
+        font-weight: 400;
+    }
+
+    a.dr-badge:focus-visible {
+        outline: 2px solid var(--dr-bdg-ink);
+        outline-offset: 2px;
+    }
+
+    /* — status marks — told apart by shape as well as by color — */
+
+    .dr-badge__dot {
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        box-sizing: border-box;
+    }
+
+    .dr-badge__dot--success {
+        background: var(--dr-bdg-success);
+    }
+
+    .dr-badge__dot--neutral {
+        background: var(--dr-bdg-muted-ink);
+    }
+
+    .dr-badge__dot--hollow {
+        border: 1.5px solid currentColor;
+    }
+
+    /* An exclamation mark: a bar over a point. */
+    .dr-badge__dot--danger {
+        width: 2px;
+        height: 10px;
+        border-radius: 1px;
+        background: linear-gradient(
+            var(--dr-bdg-danger) 0 6px,
+            transparent 6px 8px,
+            var(--dr-bdg-danger) 8px
+        );
+    }
+
+    .dr-badge--outline:has(.dr-badge__dot--danger) {
+        color: var(--dr-bdg-danger);
+    }
+
+    .dr-badge--outline:has(.dr-badge__dot--neutral) {
+        color: var(--dr-bdg-muted-ink);
+    }
+
+    /* A linked badge is far below the 44px minimum, so on touch it carries the
+       rest of the hit area outside its box. */
+    @media (pointer: coarse) {
+        a.dr-badge {
+            position: relative;
+        }
+
+        a.dr-badge::after {
+            content: "";
+            position: absolute;
+            inset: -11px 0;
+        }
+    }
+    </style>
+{% endif %}
+{% with bdg_tag=href|yesno:"a,span" %}
+    <{{ bdg_tag }} class="dr-badge dr-badge--{{ variant|default:"default" }}{% if mono %} dr-badge--mono{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+    {% if href %}href="{{ href }}"{% endif %}>
+    {% if dot %}<span class="dr-badge__dot dr-badge__dot--{{ dot }}" aria-hidden="true"></span>{% endif %}
+    {{ label }}
+    </{{ bdg_tag }}>
+{% endwith %}
+{% endraw %}

@@ -1,0 +1,239 @@
+{% raw %}
+{% comment %}
+    Textarea — a multi-line text field with its label, help text, error message
+    and an optional character counter. Use it for free-form prose: feedback,
+    descriptions, reasons.
+
+    Usage
+    -----
+        {% include "components/ui/textarea/textarea.html" with name="feedback" label="Feedback" placeholder="Tell us what you'd like to see next." %}
+
+    Props
+    -----
+    name            Required. The form field name. Also seeds the DOM id.
+    label           Optional. The visible label, tied to the control.
+    value           Optional. The current value.
+    placeholder     Optional. Hint shown while the control is empty. Never a
+                    substitute for label.
+    help_text       Optional. A line under the control, announced with it.
+    error           Optional. An error message. Marks the control invalid and
+                    colors its edge; help_text stays visible.
+    required        Optional. True marks the label with an asterisk and sets the
+                    required attribute. Defaults to False.
+    disabled        Optional. True dims the control and takes it out of the tab
+                    order. Defaults to False.
+    rows            Optional. Visible lines before the field scrolls. The reader
+                    can drag it taller. Defaults to 4.
+    maxlength       Optional. Maximum number of characters. Adds a live counter
+                    under the field.
+    readonly        Optional. True keeps the value selectable but not editable.
+                    Defaults to False.
+    textarea_id     Optional. DOM id of the control. Matches Django's form ids
+                    by default. Defaults to "id_<name>".
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the <style>/<script> block. Pass it on
+                    every include after the first one on a page. Defaults to
+                    False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-muted, --color-input,
+    --color-danger, --color-ring, --font-body, --radius-md, --font-mono), each
+    with a fallback baked in, so the component looks right on a page that does
+    not define them and follows the theme on a page that does. Dark fallbacks
+    apply under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-textarea {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-txa-ink: var(--color-text, #0a0a0a);
+        --dr-txa-muted-ink: var(--color-text-muted, #636363);
+        --dr-txa-muted: var(--color-muted, #f5f5f5);
+        --dr-txa-edge: var(--color-input, #d4d4d4);
+        --dr-txa-danger: var(--color-danger, #c81e1e);
+        --dr-txa-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-txa-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-txa-radius: var(--radius-md, 8px);
+        --dr-txa-font-mono: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-textarea {
+        --dr-txa-ink: var(--color-text, #fafafa);
+        --dr-txa-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-txa-muted: var(--color-muted, #1c1c1c);
+        --dr-txa-edge: var(--color-input, #3a3a3a);
+        --dr-txa-danger: var(--color-danger, #f87171);
+        --dr-txa-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-textarea {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: var(--dr-txa-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-txa-ink);
+    }
+
+    .dr-textarea,
+    .dr-textarea *,
+    .dr-textarea *::before,
+    .dr-textarea *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-textarea__label {
+        font-weight: 500;
+    }
+
+    .dr-textarea__required {
+        margin-left: 2px;
+        color: var(--dr-txa-danger);
+    }
+
+    .dr-textarea__control {
+        width: 100%;
+        min-height: 36px;
+        padding: 0 12px;
+        background: transparent;
+        border: 1px solid var(--dr-txa-edge);
+        border-radius: var(--dr-txa-radius);
+        font: inherit;
+        color: inherit;
+        /* Transparent until forced-colors mode paints it: the visible ring is the
+           shadow below, which that mode drops. */
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-textarea__control::placeholder {
+        color: var(--dr-txa-muted-ink);
+        opacity: 1;
+    }
+
+    .dr-textarea__control:focus-visible {
+        border-color: var(--dr-txa-muted-ink);
+        box-shadow: 0 0 0 3px var(--dr-txa-ring);
+    }
+
+    .dr-textarea--invalid .dr-textarea__control {
+        border-color: var(--dr-txa-danger);
+    }
+
+    .dr-textarea__control:disabled {
+        background: var(--dr-txa-muted);
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dr-textarea--disabled .dr-textarea__label {
+        opacity: 0.5;
+    }
+
+    .dr-textarea__help,
+    .dr-textarea__error {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .dr-textarea__help {
+        color: var(--dr-txa-muted-ink);
+    }
+
+    .dr-textarea__error {
+        color: var(--dr-txa-danger);
+    }
+
+    /* A finger needs 44px, and iOS zooms the page on a focused field set below
+       16px. */
+    @media (pointer: coarse) {
+        .dr-textarea__control {
+            min-height: 44px;
+            font-size: 16px;
+        }
+    }
+
+    .dr-textarea__control {
+        display: block;
+        min-height: 0;
+        padding: 8px 12px;
+        line-height: 1.5;
+        resize: vertical;
+    }
+
+    .dr-textarea__footer {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .dr-textarea__count {
+        margin: 0 0 0 auto;
+        font-family: var(--dr-txa-font-mono);
+        font-size: 12px;
+        color: var(--dr-txa-muted-ink);
+        white-space: nowrap;
+    }
+    </style>
+{% endif %}
+{% with fld_name=name|default:"" %}
+    {% firstof textarea_id "id_"|add:fld_name as txa_id %}
+    <div class="dr-textarea{% if error %} dr-textarea--invalid{% endif %}{% if disabled %} dr-textarea--disabled{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+         data-dr-textarea>
+        {% if label %}
+            <label class="dr-textarea__label" for="{{ txa_id }}">
+                {{ label }}
+                {% if required %}<span class="dr-textarea__required" aria-hidden="true">*</span>{% endif %}
+            </label>
+        {% endif %}
+        <textarea class="dr-textarea__control"
+                  id="{{ txa_id }}"
+                  rows="{{ rows|default:4 }}"
+                  {% if name %}name="{{ name }}"{% endif %}
+                  {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+                  {% if maxlength %}maxlength="{{ maxlength|stringformat:"s" }}"{% endif %}
+                  {% if required %}required{% endif %}
+                  {% if disabled %}disabled{% endif %}
+                  {% if readonly %}readonly{% endif %}
+                  {% if error %}aria-invalid="true"{% endif %}
+                  {% if error or help_text %}aria-describedby="{% if error %}{{ txa_id }}-error{% endif %}{% if error and help_text %} {% endif %}{% if help_text %}{{ txa_id }}-help{% endif %}"{% endif %}>{% if value != None %}{{ value }}{% endif %}</textarea>
+        {% if help_text or maxlength %}
+            <div class="dr-textarea__footer">
+                {% if help_text %}<p class="dr-textarea__help" id="{{ txa_id }}-help">{{ help_text }}</p>{% endif %}
+                {% if maxlength %}
+                    <p class="dr-textarea__count" aria-hidden="true">
+                        <span data-dr-textarea-count>{{ value|default:""|length }}</span> / {{ maxlength|stringformat:"s" }}
+                    </p>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if error %}<p class="dr-textarea__error" id="{{ txa_id }}-error">{{ error }}</p>{% endif %}
+    </div>
+{% endwith %}
+{% if not omit_assets %}
+    <script>
+    (function () {
+        if (window.__drTextareaReady) return;
+        window.__drTextareaReady = true;
+
+        /* Keep the counter in step with the field. Delegated, so a textarea added
+           to the page later is covered without wiring anything up. */
+        document.addEventListener("input", function (event) {
+            var control = event.target;
+            if (!control.classList || !control.classList.contains("dr-textarea__control")) return;
+            var root = control.closest("[data-dr-textarea]");
+            var count = root ? root.querySelector("[data-dr-textarea-count]") : null;
+            if (count) count.textContent = String(control.value.length);
+        });
+    })();
+    </script>
+{% endif %}
+{% endraw %}
