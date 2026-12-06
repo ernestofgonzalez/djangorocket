@@ -9,15 +9,14 @@
     Adding, using and customizing components: https://djangorocket.com/components.html
     {% endcomment %}
     {% block head %}
-        <title>{% endraw %}{{ cookiecutter.project_name|e }}{% raw %}</title>
         {% comment %}
         The kit is drawn in Geist. Remove these three lines to stay off Google
         Fonts: every component falls back to the system font.
         {% endcomment %}
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet"
-              href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+              href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" />
         <style>
         /* Page layout only. Every color, face and radius is read from the same
            custom properties the components read, with the same fallbacks, so

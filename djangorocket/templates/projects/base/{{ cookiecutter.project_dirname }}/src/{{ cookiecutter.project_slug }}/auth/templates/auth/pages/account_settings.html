@@ -1,23 +1,14 @@
 {% raw %}
     {% extends "base_settings.html" %}
-    {% block head %}
-        <title>Account settings -
-        {% endraw %}
-        {{ cookiecutter.project_name }}
-        {% raw %}
-        </title>
-        <meta name="robots" content="noindex,nofollow">
-    {% endblock %}
+    {% block title %}Account settings - {{ block.super }}{% endblock title %}
     {% block main %}
         <div>
             <div>
                 <h1 class="text-2xl md:text-3xl font-semibold text-gray-900">Account settings</h1>
             </div>
-            <form action="{% url '
-            {% endraw %}
-            {{ cookiecutter.project_slug }}
-            {% raw %}
-                -auth:account-settings' %}" method="post" class="mt-4 rounded border-2 border-gray-200 bg-white">
+            <form action="{% url '{%- endraw -%}{{ cookiecutter.project_slug }}{%- raw -%}-auth:account-settings' %}"
+                  method="post"
+                  class="mt-4 rounded border-2 border-gray-200 bg-white">
                 {% csrf_token %}
                 <div class="p-4 md:p-10">
                     <div class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">{{ form }}</div>
@@ -29,5 +20,5 @@
                 </div>
             </form>
         </div>
-    {% endblock %}
+    {% endblock main %}
 {% endraw %}

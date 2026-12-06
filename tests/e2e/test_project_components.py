@@ -155,8 +155,11 @@ def test_add_refuses_a_shipped_component_in_a_new_project(baked_project, ui_zips
 
 STUB_BASE = """<!DOCTYPE html>
 <html lang="en">
-    <head>{% block head %}{% endblock %}</head>
-    <body>{% block body %}{% endblock %}</body>
+    <head>
+        <title>{% block title %}My Project{% endblock title %}</title>
+        {% block head %}{% endblock head %}
+    </head>
+    <body>{% block body %}{% endblock body %}</body>
 </html>
 """
 
@@ -286,9 +289,15 @@ def test_landing_page_escapes_the_project_name(tmp_path):
             "project_dirname": "salt-pepper",
         },
     )
-    source = (project / "src" / "templates" / "pages" / "index.html").read_text(
-        encoding="utf-8"
-    )
+    templates = project / "src" / "templates"
+    base = (templates / "base.html").read_text(encoding="utf-8")
+    landing = (templates / "pages" / "index.html").read_text(encoding="utf-8")
 
-    assert "<title>Salt &amp; Pepper</title>" in source
-    assert "Salt & Pepper" not in source
+    # base.html holds the default title every page inherits; the landing page
+    # prints the name again in its brand link.
+    assert (
+        "<title>{% block title %}Salt &amp; Pepper{% endblock title %}</title>" in base
+    )
+    assert ">Salt &amp; Pepper</a>" in landing
+    for source in (base, landing):
+        assert "Salt & Pepper" not in source

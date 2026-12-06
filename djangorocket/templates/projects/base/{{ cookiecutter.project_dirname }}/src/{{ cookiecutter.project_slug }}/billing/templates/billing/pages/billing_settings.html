@@ -1,17 +1,8 @@
 {% raw %}
     {% extends "base_settings.html" %}
-    {% load
-{% endraw -%}
-{{ cookiecutter.project_slug }}{%- raw -%}_utils_math %}
-{% load
-{% endraw -%}
-{{ cookiecutter.project_slug }}{%- raw -%}_utils_timestamp %}
-{% block head %}
-    <title>Billing and plans -
-    {% endraw -%}
-{{ cookiecutter.project_name }}{%- raw -%}</title>
-<meta name="robots" content="noindex,nofollow">
-{% endblock %}
+    {% load {% endraw %}{{ cookiecutter.project_slug }}{% raw %}_utils_math %}
+    {% load {% endraw %}{{ cookiecutter.project_slug }}{% raw %}_utils_timestamp %}
+    {% block title %}Billing and plans - {{ block.super }}{% endblock title %}
 {% block main %}
     <div>
         <div>
@@ -95,6 +86,7 @@
                     </dd>
                     <div>
                         <button id="add_payment_method_button"
+                                type="button"
                                 class="text-xs text-blue-600 hover:text-gray-800 font-semibold underline">
                             {% if request.user.default_payment_method is not None %}
                                 Update payment method
@@ -123,7 +115,7 @@
             </form>
         </div>
     </div>
-    <script type="text/javascript">
+    <script>
         let addPaymentMethodButton = document.getElementById("add_payment_method_button")
 
         if (addPaymentMethodButton !== null) {
@@ -137,5 +129,5 @@
             })
         }
     </script>
-{% endblock %}
+{% endblock main %}
 {% endraw %}

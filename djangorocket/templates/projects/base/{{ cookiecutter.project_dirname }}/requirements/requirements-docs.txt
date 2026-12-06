@@ -1,1 +1,10 @@
-sphinx==3.5.3
+# Newest Sphinx that still supports this project's Python floor (3.10, per
+# runtime.txt); 8.2 raised it to 3.11.
+#
+# The 3.5.3 pinned here before could not be imported on *any* interpreter this
+# project supports. `sphinx/util/typing.py` does `from types import Union`
+# under `if sys.version_info > (3, 10)`, which is true from 3.10.0 onwards --
+# and `types.Union` does not exist there, only `types.UnionType`. It installed
+# without complaint, so nothing surfaced while installing -- the breakage
+# waited until something actually ran sphinx-build.
+sphinx==8.1.3

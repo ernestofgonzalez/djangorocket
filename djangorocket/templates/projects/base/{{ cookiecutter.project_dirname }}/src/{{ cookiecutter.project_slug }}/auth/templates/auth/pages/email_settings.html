@@ -1,13 +1,6 @@
 {% raw %}
     {% extends "base_settings.html" %}
-    {% block head %}
-        <title>Email settings -
-        {% endraw %}
-        {{ cookiecutter.project_name }}
-        {% raw %}
-        </title>
-        <meta name="robots" content="noindex,nofollow">
-    {% endblock %}
+    {% block title %}Email settings - {{ block.super }}{% endblock title %}
     {% block main %}
         <div>
             <div>
@@ -27,5 +20,5 @@
                 </ul>
             </div>
         </div>
-    {% endblock %}
+    {% endblock main %}
 {% endraw %}

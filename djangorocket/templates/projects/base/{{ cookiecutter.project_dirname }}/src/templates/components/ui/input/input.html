@@ -33,7 +33,7 @@
                     by default. Defaults to "id_<name>".
     extra_classes   Optional. Appended to the wrapper's class list, as a layout
                     hook.
-    omit_assets     Optional. True skips the <style> block. Pass it on every
+    omit_assets     Optional. True skips the style block. Pass it on every
                     include after the first one on a page. Defaults to False.
 
     Theming
@@ -181,7 +181,7 @@
                {% if disabled %}disabled{% endif %}
                {% if readonly %}readonly{% endif %}
                {% if error %}aria-invalid="true"{% endif %}
-               {% if error or help_text %}aria-describedby="{% if error %}{{ inp_id }}-error{% endif %}{% if error and help_text %} {% endif %}{% if help_text %}{{ inp_id }}-help{% endif %}"{% endif %}>
+               {% if error or help_text %}aria-describedby="{% if error %}{{ inp_id }}-error{% endif %}{% if error and help_text %} {% endif %}{% if help_text %}{{ inp_id }}-help{% endif %}"{% endif %} />
         {% if help_text %}<p class="dr-input__help" id="{{ inp_id }}-help">{{ help_text }}</p>{% endif %}
         {% if error %}<p class="dr-input__error" id="{{ inp_id }}-error">{{ error }}</p>{% endif %}
     </div>

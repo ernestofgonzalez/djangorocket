@@ -29,7 +29,7 @@
                     string when the name is printed beside the avatar. Defaults
                     to name.
     extra_classes   Optional. Appended to the class list, as a layout hook.
-    omit_assets     Optional. True skips the <style> block. Pass it on every
+    omit_assets     Optional. True skips the style block. Pass it on every
                     include after the first one on a page. Defaults to False.
 
     Theming
@@ -183,7 +183,7 @@
 <span class="dr-avatar dr-avatar--{{ size|default:"md" }}{% if shape == "square" %} dr-avatar--square{% endif %}{% if solid %} dr-avatar--solid{% endif %}{% if muted %} dr-avatar--muted{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}"
       {% if not src %}role="img" aria-label="{% firstof alt name "User" %}"{% endif %}>
     {% if src %}
-        <img class="dr-avatar__image" src="{{ src }}" alt="{% if alt != None %}{{ alt }}{% else %}{{ name }}{% endif %}">
+        <img class="dr-avatar__image" src="{{ src }}" alt="{% if alt != None %}{{ alt }}{% else %}{{ name }}{% endif %}" />
     {% elif initials or name %}
         <span aria-hidden="true">{% firstof initials name|slice:":2"|upper %}</span>
     {% else %}

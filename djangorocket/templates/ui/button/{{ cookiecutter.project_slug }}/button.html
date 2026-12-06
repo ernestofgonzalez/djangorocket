@@ -48,7 +48,7 @@
     button_id       Optional. DOM id, so a script can find this button.
     extra_classes   Optional. Appended to the class list, as a JS or layout
                     hook.
-    omit_assets     Optional. True skips the <style>/<svg>/<script> block. Pass
+    omit_assets     Optional. True skips the style/svg/script block. Pass
                     it on every include after the first one on a page.
 
     Theming
@@ -386,7 +386,7 @@
         {% if disabled %}disabled{% endif %}
     {% endif %}
     {% if loading %}aria-busy="true"{% endif %}
-    {% comment %}An icon-only button is named by its aria-label and explained by its tooltip.{% endcomment %}
+    {# An icon-only button is named by its aria-label and explained by its tooltip. #}
     {% if icon_only %}
         aria-label="{{ label }}" title="{{ title|default:label }}"
     {% elif title %}

@@ -1,11 +1,9 @@
 {% raw %}
     {% extends "base.html" %}
+    {% block title %}Sign up - {{ block.super }}{% endblock title %}
     {% block head %}
-        <title>Sign up -
-        {% endraw -%}
-    {{ cookiecutter.project_name }}{%- raw -%}</title>
-    <meta name="robots" content="noindex,nofollow">
-{% endblock %}
+        <meta name="robots" content="noindex,nofollow" />
+    {% endblock head %}
 {% block body %}
     <div class="2xl:container mx-auto px-4 md:px-16 py-5 md:py-10">
         <main class="mx-auto max-w-md rounded border-2 border-[#FFC894] bg-[#FFE2C7] py-10 px-10">
@@ -55,5 +53,5 @@
         </main>
     </div>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-{% endblock %}
+{% endblock body %}
 {% endraw %}
