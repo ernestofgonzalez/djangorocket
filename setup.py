@@ -1,6 +1,7 @@
 import io
 import os
 import subprocess
+import sys
 
 from setuptools import find_packages, setup
 from setuptools.command.build_py import build_py
@@ -17,19 +18,37 @@ def get_long_description():
 
 
 class CustomBuildCommand(build_py):
-    """Custom build command to zip templates before building the package."""
+    """Zip each template into the package before the package is assembled.
+
+    ``djangorocket add`` renders ``templates/ui/<name>.zip`` rather than the
+    directory beside it (see ``djangorocket/components.py``), and the zips are
+    gitignored build artifacts, so they have to be built here for a wheel or an
+    sdist to contain them.
+
+    Note that ``pip install -e .`` does not reach this code: setuptools reports
+    the customization as incompatible with an editable install and skips it,
+    which is why CI, which installs editable, has never needed it -- the tests
+    that exercise ``add`` build the zips they use themselves.
+    """
 
     def run(self):
-        # Run the zip_templates.py script
-        script_path = os.path.join(
-            os.path.dirname(__file__), "tools", "zip_templates.py"
-        )
-        if os.path.exists(script_path):
-            print("Running zip_templates.py to zip all templates...")
-            subprocess.check_call(["python", script_path])
-        else:
-            print(f"Error: Script not found at {script_path}")
+        root = os.path.dirname(os.path.abspath(__file__))
+        script_path = os.path.join(root, "tools", "zip_templates.py")
+        if not os.path.exists(script_path):
             raise FileNotFoundError(f"Script not found: {script_path}")
+
+        print("Running zip_templates.py to zip all templates...")
+        # sys.executable, not "python": this has to be the interpreter that is
+        # running the build. A bare "python" is whatever PATH happens to resolve
+        # first, which commonly does not exist at all -- most Linux images and
+        # current macOS ship only python3 -- and which, when it is a different
+        # interpreter than the build, inherits the PYTHONPATH pip set for its
+        # isolated build environment and starts up unable to import even the
+        # standard library.
+        #
+        # cwd, because zip_templates.py resolves ./djangorocket/templates
+        # relative to the working directory rather than to itself.
+        subprocess.check_call([sys.executable, script_path], cwd=root)
 
         # Continue with the standard build process
         super().run()
