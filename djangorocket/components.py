@@ -52,6 +52,19 @@ def add_component(component_name, templates_dir):
     # component leaves the templates directory untouched. Parents included: the
     # project may have no ``components/`` directory at all.
     destination = components_dir(templates_dir)
+
+    # A component that is already there is the project's own file by now: it may
+    # have been edited, and a generated project ships a handful pre-installed
+    # for its landing page. Refuse rather than overwrite, and say how to get the
+    # stock version back. Checked here because cookiecutter's own refusal names
+    # neither the component nor the way out.
+    installed = os.path.join(destination, component_name)
+    if os.path.exists(installed):
+        raise ValueError(
+            f"'{component_name}' is already installed at {installed}. "
+            "Delete that directory first to install the stock version again."
+        )
+
     os.makedirs(destination, exist_ok=True)
 
     # cookiecutter needs a real filesystem path, which a zipped install does not

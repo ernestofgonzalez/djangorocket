@@ -9,6 +9,10 @@ Changelog
 Unreleased
 ----------
 
+* Changed the landing page of a generated project to showcase the UI kit: it is built from ``card``, ``button``, ``badge``, ``input``, ``switch`` and ``alert``, shows how to add and customize the rest, and links to the new :doc:`UI components <components>` guide
+* Added those six components to every generated project, pre-installed in ``src/templates/components/ui/``, so the landing page renders with no ``add`` step
+* Added a :doc:`UI components <components>` page to the documentation, covering what ships, ``djangorocket add``, using a component in a template, theming and editing
+* Changed ``djangorocket add`` to refuse a component that is already installed with a message naming it and how to reinstall it, instead of ``Error: Error: "<path>" directory already exists``
 * Added eighteen UI components to ``djangorocket add``: ``alert``, ``avatar``, ``badge``, ``breadcrumb``, ``card``, ``checkbox``, ``dialog``, ``dropdown-menu``, ``input``, ``pagination``, ``radio-group``, ``select``, ``switch``, ``table``, ``tabs``, ``textarea``, ``toast`` and ``tooltip``
 * Added dark fallbacks to every component, applied under an ancestor with ``.dark`` or ``data-theme="dark"``
 * Added ``outline``, ``destructive`` and ``link`` variants to ``button``

@@ -1,0 +1,140 @@
+{% raw %}
+{% comment %}
+    Card — a bordered surface that groups one subject: a heading, supporting
+    content and the actions that belong to it.
+
+    Usage
+    -----
+        {% include "components/ui/card/card.html" with title="Pro plan" description="Renews on 1 March." body=plan_summary footer=plan_actions %}
+
+    Props
+    -----
+    title           Optional. The card's heading.
+    description     Optional. A muted line under the heading.
+    action          Optional. Content at the top-right of the header — a badge
+                    or a small button. Mark it safe to pass markup.
+    body            Optional. The main content. Mark it safe to pass markup.
+    footer          Optional. Content under a rule at the bottom, usually the
+                    card's actions. Mark it safe to pass markup.
+    heading_level   Optional. The heading tag the title sits in, so the card
+                    slots into the page outline. Defaults to 3.
+    assets_only     Optional. True writes the <style> block and no card, for
+                    pages that write the markup by hand. Defaults to False.
+    extra_classes   Optional. Appended to the class list, as a layout hook.
+    omit_assets     Optional. True skips the <style> block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-surface, --color-divider,
+    --font-body), each with a fallback baked in, so the component looks right on
+    a page that does not define them and follows the theme on a page that does.
+    Dark fallbacks apply under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-card {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-crd-ink: var(--color-text, #0a0a0a);
+        --dr-crd-muted-ink: var(--color-text-muted, #636363);
+        --dr-crd-surface: var(--color-surface, #ffffff);
+        --dr-crd-divider: var(--color-divider, #e5e5e5);
+        --dr-crd-font: var(--font-body, "Geist", system-ui, sans-serif);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-card {
+        --dr-crd-ink: var(--color-text, #fafafa);
+        --dr-crd-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-crd-surface: var(--color-surface, #111111);
+        --dr-crd-divider: var(--color-divider, #262626);
+    }
+
+    .dr-card {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px 0;
+        background: var(--dr-crd-surface);
+        border: 1px solid var(--dr-crd-divider);
+        border-radius: 12px;
+        font-family: var(--dr-crd-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-crd-ink);
+    }
+
+    .dr-card,
+    .dr-card *,
+    .dr-card *::before,
+    .dr-card *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-card__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 20px;
+    }
+
+    .dr-card__heading {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .dr-card__title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+    }
+
+    .dr-card__description {
+        margin: 0;
+        color: var(--dr-crd-muted-ink);
+    }
+
+    .dr-card__action {
+        flex: none;
+    }
+
+    .dr-card__body {
+        padding: 0 20px;
+    }
+
+    .dr-card__footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 20px 20px 0;
+        border-top: 1px solid var(--dr-crd-divider);
+    }
+    </style>
+{% endif %}
+{% if not assets_only %}
+    <div class="dr-card{% if extra_classes %} {{ extra_classes }}{% endif %}">
+        {% if title or description or action %}
+            <div class="dr-card__header">
+                <div class="dr-card__heading">
+                    {% if title %}
+                        <h{{ heading_level|default:3 }} class="dr-card__title">{{ title }}</h{{ heading_level|default:3 }}>
+                    {% endif %}
+                    {% if description %}<p class="dr-card__description">{{ description }}</p>{% endif %}
+                </div>
+                {% if action %}<div class="dr-card__action">{{ action }}</div>{% endif %}
+            </div>
+        {% endif %}
+        {% if body %}<div class="dr-card__body">{{ body }}</div>{% endif %}
+        {% if footer %}<div class="dr-card__footer">{{ footer }}</div>{% endif %}
+    </div>
+{% endif %}
+{% endraw %}
