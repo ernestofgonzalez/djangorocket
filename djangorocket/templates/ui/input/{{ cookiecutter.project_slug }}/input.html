@@ -1,0 +1,189 @@
+{% raw %}
+{% comment %}
+    Input — a single-line text field with its label, help text and error
+    message. Use it for short free-form values: names, emails, URLs, search
+    terms.
+
+    Usage
+    -----
+        {% include "components/ui/input/input.html" with name="email" label="Email" type="email" placeholder="you@example.com" %}
+
+    Props
+    -----
+    name            Required. The form field name. Also seeds the DOM id.
+    type            Optional. Any single-line input type: "email", "password",
+                    "url", "search", "number", "tel". Defaults to "text".
+    label           Optional. The visible label, tied to the control.
+    value           Optional. The current value.
+    placeholder     Optional. Hint shown while the control is empty. Never a
+                    substitute for label.
+    help_text       Optional. A line under the control, announced with it.
+    error           Optional. An error message. Marks the control invalid and
+                    colors its edge; help_text stays visible.
+    required        Optional. True marks the label with an asterisk and sets the
+                    required attribute. Defaults to False.
+    disabled        Optional. True dims the control and takes it out of the tab
+                    order. Defaults to False.
+    readonly        Optional. True keeps the value selectable but not editable.
+                    Defaults to False.
+    autocomplete    Optional. The autocomplete token, e.g. "email" or
+                    "current-password".
+    maxlength       Optional. Maximum number of characters.
+    input_id        Optional. DOM id of the control. Matches Django's form ids
+                    by default. Defaults to "id_<name>".
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the <style> block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-muted, --color-input,
+    --color-danger, --color-ring, --font-body, --radius-md), each with a
+    fallback baked in, so the component looks right on a page that does not
+    define them and follows the theme on a page that does. Dark fallbacks apply
+    under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-input {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-inp-ink: var(--color-text, #0a0a0a);
+        --dr-inp-muted-ink: var(--color-text-muted, #636363);
+        --dr-inp-muted: var(--color-muted, #f5f5f5);
+        --dr-inp-edge: var(--color-input, #d4d4d4);
+        --dr-inp-danger: var(--color-danger, #c81e1e);
+        --dr-inp-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-inp-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-inp-radius: var(--radius-md, 8px);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-input {
+        --dr-inp-ink: var(--color-text, #fafafa);
+        --dr-inp-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-inp-muted: var(--color-muted, #1c1c1c);
+        --dr-inp-edge: var(--color-input, #3a3a3a);
+        --dr-inp-danger: var(--color-danger, #f87171);
+        --dr-inp-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-input {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: var(--dr-inp-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-inp-ink);
+    }
+
+    .dr-input,
+    .dr-input *,
+    .dr-input *::before,
+    .dr-input *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-input__label {
+        font-weight: 500;
+    }
+
+    .dr-input__required {
+        margin-left: 2px;
+        color: var(--dr-inp-danger);
+    }
+
+    .dr-input__control {
+        width: 100%;
+        min-height: 36px;
+        padding: 0 12px;
+        background: transparent;
+        border: 1px solid var(--dr-inp-edge);
+        border-radius: var(--dr-inp-radius);
+        font: inherit;
+        color: inherit;
+        /* Transparent until forced-colors mode paints it: the visible ring is the
+           shadow below, which that mode drops. */
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-input__control::placeholder {
+        color: var(--dr-inp-muted-ink);
+        opacity: 1;
+    }
+
+    .dr-input__control:focus-visible {
+        border-color: var(--dr-inp-muted-ink);
+        box-shadow: 0 0 0 3px var(--dr-inp-ring);
+    }
+
+    .dr-input--invalid .dr-input__control {
+        border-color: var(--dr-inp-danger);
+    }
+
+    .dr-input__control:disabled {
+        background: var(--dr-inp-muted);
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dr-input--disabled .dr-input__label {
+        opacity: 0.5;
+    }
+
+    .dr-input__help,
+    .dr-input__error {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .dr-input__help {
+        color: var(--dr-inp-muted-ink);
+    }
+
+    .dr-input__error {
+        color: var(--dr-inp-danger);
+    }
+
+    /* A finger needs 44px, and iOS zooms the page on a focused field set below
+       16px. */
+    @media (pointer: coarse) {
+        .dr-input__control {
+            min-height: 44px;
+            font-size: 16px;
+        }
+    }
+    </style>
+{% endif %}
+{% with fld_name=name|default:"" %}
+    {% firstof input_id "id_"|add:fld_name as inp_id %}
+    <div class="dr-input{% if error %} dr-input--invalid{% endif %}{% if disabled %} dr-input--disabled{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}">
+        {% if label %}
+            <label class="dr-input__label" for="{{ inp_id }}">
+                {{ label }}
+                {% if required %}<span class="dr-input__required" aria-hidden="true">*</span>{% endif %}
+            </label>
+        {% endif %}
+        <input class="dr-input__control"
+               id="{{ inp_id }}"
+               type="{{ type|default:"text" }}"
+               {% if name %}name="{{ name }}"{% endif %}
+               {% if value != None %}value="{{ value }}"{% endif %}
+               {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+               {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+               {% if maxlength %}maxlength="{{ maxlength|stringformat:"s" }}"{% endif %}
+               {% if required %}required{% endif %}
+               {% if disabled %}disabled{% endif %}
+               {% if readonly %}readonly{% endif %}
+               {% if error %}aria-invalid="true"{% endif %}
+               {% if error or help_text %}aria-describedby="{% if error %}{{ inp_id }}-error{% endif %}{% if error and help_text %} {% endif %}{% if help_text %}{{ inp_id }}-help{% endif %}"{% endif %}>
+        {% if help_text %}<p class="dr-input__help" id="{{ inp_id }}-help">{{ help_text }}</p>{% endif %}
+        {% if error %}<p class="dr-input__error" id="{{ inp_id }}-error">{{ error }}</p>{% endif %}
+    </div>
+{% endwith %}
+{% endraw %}

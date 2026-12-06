@@ -1,8 +1,10 @@
 {% raw %}
 {% comment %}
-    Button — triggers an action. Three variants set the hierarchy: one primary
-    per view (the action that moves the task forward), secondary for the
-    alternatives, ghost for low-weight inline actions.
+    Button — triggers an action. Six variants set the hierarchy: one primary
+    per view (the action that moves the task forward), secondary and outline
+    for the alternatives, ghost for low-weight actions in dense toolbars,
+    destructive for actions that delete or cancel, link for an action inline
+    with text.
 
     Labels sit flush left: a button wider than its label never centers it.
 
@@ -15,8 +17,9 @@
     label           Required. The button text. Verbs, sentence case, one line —
                     it never truncates; the button grows. With icon_only it
                     becomes the accessible name and the tooltip.
-    variant         Optional. "primary" (default), "secondary" or "ghost".
-    size            Optional. "sm" (32px), "md" (36px, default) or "lg" (48px).
+    variant         Optional. "primary" (default), "secondary", "outline",
+                    "ghost", "destructive" or "link".
+    size            Optional. "sm" (32px), "md" (36px, default) or "lg" (40px).
     href            Optional. Renders an <a> instead of a <button>. Use it for
                     navigation and leave it off for actions, even when the two
                     look the same.
@@ -34,7 +37,7 @@
                     fills the tooltip.
     block           Optional. True makes it full width with the label — and any
                     trailing icon — flush against the left padding edge.
-    disabled        Optional. True dims it to 45% and takes it out of the tab
+    disabled        Optional. True dims it to 50% and takes it out of the tab
                     order. Prefer an explained error over a disabled button; if
                     it is disabled, say why nearby.
     loading         Optional. True swaps a spinner in ahead of the label, hides
@@ -50,50 +53,73 @@
 
     Theming
     -------
-    Colors, type and spacing come from the design-system custom properties
-    (--color-text, --color-bg, --color-accent, --color-accent-600,
-    --color-accent-700, --color-divider, --font-heading, --radius-md,
-    --space-*), each with a fallback baked in, so the component looks right on a
-    page that does not define them and follows the theme on a page that does.
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-muted, --color-secondary, --color-input,
+    --color-primary, --color-primary-contrast, --color-danger-solid,
+    --color-ring, --font-body, --radius-md), each with a fallback baked in, so
+    the component looks right on a page that does not define them and follows
+    the theme on a page that does. Dark fallbacks apply under an ancestor with
+    .dark or data-theme="dark".
 {% endcomment %}
 {% if not omit_assets %}
     <style>
     .dr-btn {
         /* Palette — follows the host theme when it defines these, falls back to
-           the Modernist tokens the component was designed against. */
-        --dr-btn-ink: var(--color-text, #201e1d);
-        --dr-btn-ground: var(--color-bg, #f3f2f2);
-        --dr-btn-accent: var(--color-accent, #ec3013);
-        --dr-btn-accent-hover: var(--color-accent-600, #dd2b0f);
-        --dr-btn-accent-press: var(--color-accent-700, #ae1800);
-        --dr-btn-divider: var(--color-divider, rgba(32, 30, 29, 0.4));
+           the neutral tokens the kit was designed against. */
+        --dr-btn-ink: var(--color-text, #0a0a0a);
+        --dr-btn-muted: var(--color-muted, #f5f5f5);
+        --dr-btn-secondary: var(--color-secondary, #f0f0f0);
+        --dr-btn-edge: var(--color-input, #d4d4d4);
+        --dr-btn-primary: var(--color-primary, #171717);
+        --dr-btn-on-primary: var(--color-primary-contrast, #fafafa);
+        --dr-btn-danger-solid: var(--color-danger-solid, #dc2626);
+        --dr-btn-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-btn-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-btn-radius: var(--radius-md, 8px);
+    }
 
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-btn {
+        --dr-btn-ink: var(--color-text, #fafafa);
+        --dr-btn-muted: var(--color-muted, #1c1c1c);
+        --dr-btn-secondary: var(--color-secondary, #262626);
+        --dr-btn-edge: var(--color-input, #3a3a3a);
+        --dr-btn-primary: var(--color-primary, #fafafa);
+        --dr-btn-on-primary: var(--color-primary-contrast, #0a0a0a);
+        --dr-btn-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-btn {
         /* Metrics — medium. The size modifiers below retune them. */
         --dr-btn-h: 36px;
-        --dr-btn-pad-y: var(--space-2, 8px);
-        --dr-btn-pad-x: calc(var(--space-3, 12px) * 1.2);
-        --dr-btn-font: 14px;
+        --dr-btn-pad-x: 16px;
+        --dr-btn-font-size: 14px;
         --dr-btn-icon: 16px;
-        --dr-btn-gap: 6px;
+        --dr-btn-gap: 8px;
 
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: var(--dr-btn-gap);
         min-height: var(--dr-btn-h);
-        padding: var(--dr-btn-pad-y) var(--dr-btn-pad-x);
+        padding: 0 var(--dr-btn-pad-x);
         background: transparent;
         /* The edge is always drawn, transparent where the variant has none, so
            every variant of a size measures the same box. */
         border: 1px solid transparent;
-        border-radius: var(--radius-md, 0);
-        font-family: var(--font-heading, "Archivo", system-ui, sans-serif);
-        font-weight: var(--font-heading-weight, 800);
-        font-size: var(--dr-btn-font);
+        border-radius: var(--dr-btn-radius);
+        font-family: var(--dr-btn-font);
+        font-weight: 500;
+        font-size: var(--dr-btn-font-size);
         line-height: 1.2;
         color: var(--dr-btn-ink);
         text-decoration: none;
         cursor: pointer;
+        /* Transparent until forced-colors mode paints it: the visible ring is the
+           shadow below, which that mode drops. */
+        outline: 2px solid transparent;
+        outline-offset: 2px;
     }
 
     .dr-btn,
@@ -107,44 +133,42 @@
 
     .dr-btn--sm {
         --dr-btn-h: 32px;
-        --dr-btn-pad-y: 6px;
         --dr-btn-pad-x: 12px;
-        --dr-btn-font: 13px;
+        --dr-btn-font-size: 13px;
     }
 
     .dr-btn--lg {
-        --dr-btn-h: 48px;
-        --dr-btn-pad-y: 12px;
-        --dr-btn-pad-x: 20px;
-        --dr-btn-font: 16px;
-        --dr-btn-icon: 20px;
-        --dr-btn-gap: 8px;
+        --dr-btn-h: 40px;
+        --dr-btn-pad-x: 24px;
     }
 
     /* — variants — */
 
     .dr-btn--primary {
-        background: var(--dr-btn-accent);
-        color: var(--dr-btn-ground);
+        background: var(--dr-btn-primary);
+        color: var(--dr-btn-on-primary);
     }
 
     .dr-btn--secondary {
-        border-color: var(--dr-btn-divider);
+        background: var(--dr-btn-secondary);
     }
 
-    .dr-btn--ghost {
-        color: var(--dr-btn-accent);
+    .dr-btn--outline {
+        border-color: var(--dr-btn-edge);
     }
 
-    /* Ghost has no edge to sit behind, so it trims its inline padding and the
-       label lines up with the text it sits among. */
-    .dr-btn--ghost.dr-btn--sm,
-    .dr-btn--ghost.dr-btn--md {
-        --dr-btn-pad-x: var(--space-1, 4px);
+    .dr-btn--destructive {
+        background: var(--dr-btn-danger-solid);
+        color: #ffffff;
     }
 
-    .dr-btn--ghost.dr-btn--lg {
-        --dr-btn-pad-x: 8px;
+    /* Link reads as text, so it trims its inline padding and lines up with the
+       copy it sits among. */
+    .dr-btn--link {
+        --dr-btn-pad-x: 4px;
+
+        text-decoration: underline;
+        text-underline-offset: 4px;
     }
 
     /* — states — */
@@ -152,39 +176,48 @@
     /* Hover is a pointer affordance only — suppressed on touch. */
     @media (hover: hover) and (pointer: fine) {
         .dr-btn--primary:hover:not(:disabled):not([aria-disabled="true"]) {
-            background: var(--dr-btn-accent-hover);
+            background: color-mix(in srgb, var(--dr-btn-primary) 88%, transparent);
         }
 
         .dr-btn--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
-            background: color-mix(in srgb, var(--dr-btn-ink) 7%, transparent);
+            background: color-mix(in srgb, var(--dr-btn-ink) 8%, var(--dr-btn-secondary));
         }
 
+        .dr-btn--outline:hover:not(:disabled):not([aria-disabled="true"]),
         .dr-btn--ghost:hover:not(:disabled):not([aria-disabled="true"]) {
-            background: color-mix(in srgb, var(--dr-btn-accent) 10%, transparent);
+            background: var(--dr-btn-muted);
+        }
+
+        .dr-btn--destructive:hover:not(:disabled):not([aria-disabled="true"]) {
+            background: color-mix(in srgb, var(--dr-btn-danger-solid) 88%, transparent);
+        }
+
+        .dr-btn--link:hover:not(:disabled):not([aria-disabled="true"]) {
+            text-decoration-thickness: 2px;
         }
     }
 
     .dr-btn--primary:active:not(:disabled):not([aria-disabled="true"]) {
-        background: var(--dr-btn-accent-press);
+        background: color-mix(in srgb, var(--dr-btn-primary) 76%, transparent);
     }
 
-    .dr-btn--secondary:active:not(:disabled):not([aria-disabled="true"]) {
-        background: color-mix(in srgb, var(--dr-btn-ink) 14%, transparent);
-    }
-
+    .dr-btn--secondary:active:not(:disabled):not([aria-disabled="true"]),
+    .dr-btn--outline:active:not(:disabled):not([aria-disabled="true"]),
     .dr-btn--ghost:active:not(:disabled):not([aria-disabled="true"]) {
-        background: color-mix(in srgb, var(--dr-btn-accent) 18%, transparent);
+        background: color-mix(in srgb, var(--dr-btn-ink) 14%, var(--dr-btn-muted));
     }
 
-    /* The ring sits outside the edge, so it reads on a solid fill too. */
+    .dr-btn--destructive:active:not(:disabled):not([aria-disabled="true"]) {
+        background: color-mix(in srgb, var(--dr-btn-danger-solid) 76%, transparent);
+    }
+
     .dr-btn:focus-visible {
-        outline: 2px solid var(--dr-btn-accent);
-        outline-offset: 2px;
+        box-shadow: 0 0 0 3px var(--dr-btn-ring);
     }
 
     .dr-btn:disabled,
     .dr-btn[aria-disabled="true"] {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: not-allowed;
     }
 
@@ -198,9 +231,7 @@
     }
 
     /* .dr-btn__label carries no styles of its own: a flex item's default
-       min-width keeps it from being squashed below its own text, which is what
-       makes a long label grow the button instead of truncating it. The class is
-       there as the handle a script swaps the text through. */
+       sizing is what keeps the label on one line and lets the button grow. */
 
     /* — loading — the spinner leads and the icons stand down — */
 
@@ -246,14 +277,14 @@
         text-align: left;
     }
 
-    /* On touch, Small is below the 44px minimum, so it carries the rest of the
-       hit area as padding drawn outside its box. */
+    /* On touch, every size is below the 44px minimum, so each carries the rest of
+       the hit area as padding drawn outside its box. */
     @media (pointer: coarse) {
-        .dr-btn--sm {
+        .dr-btn {
             position: relative;
         }
 
-        .dr-btn--sm::after {
+        .dr-btn::after {
             content: "";
             position: absolute;
             top: 50%;
@@ -278,8 +309,9 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="square">
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
             <path d="M5 12h14" />
             <path d="M12 5v14" />
         </symbol>
@@ -287,8 +319,9 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="square">
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
             <path d="M12 4v12" />
             <path d="m6 10 6 6 6-6" />
             <path d="M5 20h14" />
@@ -297,16 +330,18 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="square">
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
             <path d="M4 20h4L19 9l-4-4L4 16z" />
         </symbol>
         <symbol id="dr-btn-i-arrow"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="square">
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
             <path d="M5 12h14" />
             <path d="m13 6 6 6-6 6" />
         </symbol>
@@ -314,24 +349,27 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="square">
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
             <path d="m9 6 6 6-6 6" />
         </symbol>
         <symbol id="dr-btn-i-check"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="square">
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
             <path d="M5 12l5 5 9-10" />
         </symbol>
         <symbol id="dr-btn-i-spinner"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="square">
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-6.22-8.56" />
         </symbol>
     </svg>

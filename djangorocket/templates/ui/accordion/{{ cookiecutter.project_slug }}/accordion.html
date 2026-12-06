@@ -17,15 +17,15 @@
                       body      The panel content. Plain text; mark it safe to
                                 pass HTML.
                       meta      Optional. A short qualifier rendered under the
-                                title on tablet and desktop — use it to say why
-                                a disabled item is unavailable.
+                                title — use it to say why a disabled item is
+                                unavailable.
                       open      Optional. True renders this section open.
-                      disabled  Optional. True dims the header to 45% and takes
+                      disabled  Optional. True dims the header to 50% and takes
                                 it out of the tab order and the arrow-key ring.
                       id        Optional. Becomes the panel's DOM id, so a URL
                                 fragment (#billing) opens that section on load.
-    title           Optional. The section heading beside / above the list.
-    description     Optional. A short line under the heading. Hidden on mobile.
+    title           Optional. The section heading above the list.
+    description     Optional. A short line under the heading.
     allow_multiple  Optional. True lets several sections stay open at once.
                     Default (False) is single: opening one closes the other.
     show_index      Optional. True numbers the headers 01, 02, 03... The index
@@ -43,44 +43,46 @@
 
     Theming
     -------
-    Colors, type and spacing come from the design-system custom properties
-    (--color-text, --color-accent, --color-divider, --font-heading, --font-body,
-    --space-*), each with a fallback baked in, so the component looks right on a
-    page that does not define them and follows the theme on a page that does.
+    Colors and type come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-divider, --color-ring,
+    --font-body, --font-mono), each with a fallback baked in, so the component
+    looks right on a page that does not define them and follows the theme on a
+    page that does. Dark fallbacks apply under an ancestor with .dark or
+    data-theme="dark".
 {% endcomment %}
 {% if not omit_assets %}
     <style>
     .dr-accordion {
         /* Palette — follows the host theme when it defines these, falls back to
-           the Modernist tokens the component was designed against. */
-        --dr-acc-ink: var(--color-text, #201e1d);
-        --dr-acc-accent: var(--color-accent, #ec3013);
-        --dr-acc-divider: var(--color-divider, rgba(32, 30, 29, 0.4));
-        --dr-acc-muted: color-mix(in srgb, var(--dr-acc-ink) 55%, transparent);
-        --dr-acc-hover: color-mix(in srgb, var(--dr-acc-ink) 7%, transparent);
-        --dr-acc-pressed: color-mix(in srgb, var(--dr-acc-ink) 14%, transparent);
-        --dr-acc-font-heading: var(--font-heading, "Archivo", system-ui, sans-serif);
-        --dr-acc-font-body: var(--font-body, "Archivo", system-ui, sans-serif);
+           the neutral tokens the kit was designed against. */
+        --dr-acc-ink: var(--color-text, #0a0a0a);
+        --dr-acc-muted-ink: var(--color-text-muted, #636363);
+        --dr-acc-divider: var(--color-divider, #e5e5e5);
+        --dr-acc-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-acc-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-acc-font-mono: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+    }
 
-        /* Metrics — mobile (< 640px). The breakpoints below retune them. */
-        --dr-acc-gap: var(--space-2, 8px);
-        --dr-acc-min-h: 48px;
-        --dr-acc-pad-y: 12px;
-        --dr-acc-title-size: 16px;
-        --dr-acc-title-lh: 1.35;
-        --dr-acc-title-pt: 2px;
-        --dr-acc-icon-box: 44px;
-        --dr-acc-icon-h: 24px;
-        --dr-acc-icon-just: flex-end;
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-accordion {
+        --dr-acc-ink: var(--color-text, #fafafa);
+        --dr-acc-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-acc-divider: var(--color-divider, #262626);
+        --dr-acc-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-accordion {
+        /* Metrics — mobile (< 640px). The breakpoint below retunes them. */
         --dr-acc-index-w: 0px;
-        --dr-acc-panel-pb: 16px;
         --dr-acc-panel-pr: 0px;
-        --dr-acc-body-max: none;
 
         display: flex;
         flex-direction: column;
-        gap: var(--space-4, 16px);
-        font-family: var(--dr-acc-font-body);
+        gap: 16px;
+        font-family: var(--dr-acc-font);
+        font-size: 14px;
+        line-height: 1.4;
         color: var(--dr-acc-ink);
     }
 
@@ -95,35 +97,30 @@
     .dr-accordion__intro {
         display: flex;
         flex-direction: column;
-        gap: var(--space-2, 8px);
+        gap: 4px;
     }
 
     .dr-accordion__title {
         margin: 0;
-        font-family: var(--dr-acc-font-heading);
-        font-weight: var(--font-heading-weight, 800);
-        font-size: 25px;
-        line-height: 1.12;
-        letter-spacing: -0.015em;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
     }
 
-    /* Mobile drops the description: the heading alone carries the section. */
     .dr-accordion__description {
-        display: none;
         margin: 0;
-        font-size: 15px;
-        line-height: 1.55;
+        color: var(--dr-acc-muted-ink);
     }
 
-    /* — the list — 2px ink outer rules, 2px divider between items — */
-
-    .dr-accordion__list {
-        border-top: 2px solid var(--dr-acc-ink);
-        border-bottom: 2px solid var(--dr-acc-ink);
-    }
+    /* — the list — a 1px rule between items, none around the list — */
 
     .dr-accordion__item {
-        border-top: 2px solid var(--dr-acc-divider);
+        border-bottom: 1px solid var(--dr-acc-divider);
+    }
+
+    .dr-accordion__item:last-child {
+        border-bottom: 0;
     }
 
     .dr-accordion__heading {
@@ -138,50 +135,51 @@
 
     .dr-accordion__trigger {
         width: 100%;
-        min-height: var(--dr-acc-min-h);
+        min-height: 52px;
         display: flex;
-        align-items: flex-start;
-        gap: var(--dr-acc-gap);
-        padding: var(--dr-acc-pad-y) 0;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 0;
         background: transparent;
         border: 0;
+        border-radius: 6px;
         text-align: left;
-        font-family: var(--dr-acc-font-heading);
+        font: inherit;
+        font-weight: 500;
         color: var(--dr-acc-ink);
         cursor: pointer;
-        outline-offset: -2px;
+        /* Transparent until forced-colors mode paints it: the visible ring is the
+           shadow below, which that mode drops. */
+        outline: 2px solid transparent;
+        outline-offset: 2px;
     }
 
     .dr-accordion__trigger:disabled {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: not-allowed;
     }
 
-    /* Hover is a pointer affordance only — suppressed on touch. */
+    /* Hover is a pointer affordance only — suppressed on touch. The row has no
+       fill to tint, so the label underlines instead. */
     @media (hover: hover) and (pointer: fine) {
-        .dr-accordion__trigger:hover:not(:disabled) {
-            background: var(--dr-acc-hover);
+        .dr-accordion__trigger:hover:not(:disabled) .dr-accordion__label-text {
+            text-decoration: underline;
+            text-underline-offset: 4px;
         }
     }
 
-    .dr-accordion__trigger:active:not(:disabled) {
-        background: var(--dr-acc-pressed);
-    }
-
-    /* Drawn inset so the list's own rules never clip the ring. */
     .dr-accordion__trigger:focus-visible {
-        outline: 2px solid var(--dr-acc-accent);
-        outline-offset: -2px;
+        box-shadow: 0 0 0 3px var(--dr-acc-ring);
     }
 
     .dr-accordion__index {
         display: none;
         flex: none;
         width: var(--dr-acc-index-w);
-        padding-left: var(--space-3, 12px);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--dr-acc-ink);
+        font-family: var(--dr-acc-font-mono);
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--dr-acc-muted-ink);
     }
 
     .dr-accordion__label {
@@ -190,38 +188,26 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
-        padding-top: var(--dr-acc-title-pt);
-        font-size: var(--dr-acc-title-size);
-        font-weight: 600;
-        line-height: var(--dr-acc-title-lh);
     }
 
     .dr-accordion__meta {
-        display: none;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 400;
-        line-height: 1.4;
-        color: var(--dr-acc-muted);
+        color: var(--dr-acc-muted-ink);
     }
 
     .dr-accordion__icon {
         flex: none;
-        width: var(--dr-acc-icon-box);
-        height: var(--dr-acc-icon-h);
         display: flex;
         align-items: center;
-        justify-content: var(--dr-acc-icon-just);
-        color: var(--dr-acc-ink);
+        justify-content: center;
+        color: var(--dr-acc-muted-ink);
     }
 
     .dr-accordion__icon svg {
         display: block;
-    }
-
-    /* Expanded marks the index and the icon in accent; the title stays ink. */
-    .dr-accordion__trigger[aria-expanded="true"] .dr-accordion__index,
-    .dr-accordion__trigger[aria-expanded="true"] .dr-accordion__icon {
-        color: var(--dr-acc-accent);
+        width: 16px;
+        height: 16px;
     }
 
     /* The glyph swaps in the same frame the panel renders — no rotation. */
@@ -234,7 +220,8 @@
 
     .dr-accordion__panel {
         display: flex;
-        padding: 0 var(--dr-acc-panel-pr) var(--dr-acc-panel-pb) 0;
+        gap: 16px;
+        padding: 0 var(--dr-acc-panel-pr) 16px 0;
     }
 
     .dr-accordion__panel[hidden] {
@@ -262,93 +249,23 @@
 
     .dr-accordion__body {
         margin: 0;
-        max-width: var(--dr-acc-body-max);
-        font-size: 15px;
-        line-height: 1.6;
+        max-width: 68ch;
+        line-height: 1.55;
+        color: var(--dr-acc-muted-ink);
         text-wrap: pretty;
     }
 
-    /* — tablet — 640–1023px — */
+    /* — tablet and up — ≥ 640px: room for the index and a panel inset — */
 
     @media (min-width: 640px) {
         .dr-accordion {
-            --dr-acc-gap: 0px;
-            --dr-acc-min-h: 56px;
-            --dr-acc-pad-y: 16px;
-            --dr-acc-title-size: 18px;
-            --dr-acc-title-lh: 1.3;
-            --dr-acc-title-pt: 0px;
-            --dr-acc-icon-box: 40px;
-            --dr-acc-icon-just: center;
-            --dr-acc-index-w: 48px;
-            --dr-acc-panel-pb: 20px;
-            --dr-acc-panel-pr: 40px;
-            --dr-acc-body-max: 68ch;
-
-            gap: var(--space-6, 24px);
+            --dr-acc-index-w: 24px;
+            --dr-acc-panel-pr: 32px;
         }
 
-        .dr-accordion__title {
-            font-size: 28px;
-        }
-
-        .dr-accordion__description {
-            display: block;
-        }
-
-        .dr-accordion--indexed .dr-accordion__index {
-            display: block;
-            padding-top: 3px;
-        }
-
+        .dr-accordion--indexed .dr-accordion__index,
         .dr-accordion--indexed .dr-accordion__panel-spacer {
             display: block;
-        }
-
-        .dr-accordion__meta {
-            display: block;
-        }
-    }
-
-    /* — desktop — ≥ 1024px: the list sits in a 3-of-4 column span — */
-
-    @media (min-width: 1024px) {
-        .dr-accordion {
-            --dr-acc-min-h: 64px;
-            --dr-acc-pad-y: 20px;
-            --dr-acc-title-size: 20px;
-            --dr-acc-icon-h: 40px;
-            --dr-acc-index-w: 64px;
-            --dr-acc-panel-pb: var(--space-6, 24px);
-
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: var(--space-8, 32px);
-            align-items: start;
-        }
-
-        .dr-accordion__intro {
-            gap: var(--space-3, 12px);
-        }
-
-        .dr-accordion__title {
-            font-size: 32px;
-        }
-
-        .dr-accordion__description {
-            max-width: 28ch;
-        }
-
-        .dr-accordion__list {
-            grid-column: 2 / span 3;
-        }
-
-        .dr-accordion__trigger {
-            align-items: center;
-        }
-
-        .dr-accordion--indexed .dr-accordion__index {
-            padding-top: 0;
         }
     }
     </style>
@@ -391,8 +308,9 @@
                                              viewBox="0 0 24 24"
                                              fill="none"
                                              stroke="currentColor"
-                                             stroke-width="2.25"
-                                             stroke-linecap="square"
+                                             stroke-width="2"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
                                              aria-hidden="true">
                                             <path d="M5 12h14" />
                                             <path d="M12 5v14" />
@@ -403,8 +321,9 @@
                                              viewBox="0 0 24 24"
                                              fill="none"
                                              stroke="currentColor"
-                                             stroke-width="2.25"
-                                             stroke-linecap="square"
+                                             stroke-width="2"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
                                              aria-hidden="true">
                                             <path d="M5 12h14" />
                                         </svg>
@@ -415,8 +334,9 @@
                                              viewBox="0 0 24 24"
                                              fill="none"
                                              stroke="currentColor"
-                                             stroke-width="2.25"
-                                             stroke-linecap="square"
+                                             stroke-width="2"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
                                              aria-hidden="true">
                                             <path d="m6 9 6 6 6-6" />
                                         </svg>
@@ -426,8 +346,9 @@
                                              viewBox="0 0 24 24"
                                              fill="none"
                                              stroke="currentColor"
-                                             stroke-width="2.25"
-                                             stroke-linecap="square"
+                                             stroke-width="2"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
                                              aria-hidden="true">
                                             <path d="m18 15-6-6-6 6" />
                                         </svg>

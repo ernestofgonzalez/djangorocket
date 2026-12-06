@@ -4,6 +4,17 @@
 Changelog
 =========
 
+.. _unreleased:
+
+Unreleased
+----------
+
+* Added eighteen UI components to ``djangorocket add``: ``alert``, ``avatar``, ``badge``, ``breadcrumb``, ``card``, ``checkbox``, ``dialog``, ``dropdown-menu``, ``input``, ``pagination``, ``radio-group``, ``select``, ``switch``, ``table``, ``tabs``, ``textarea``, ``toast`` and ``tooltip``
+* Added dark fallbacks to every component, applied under an ancestor with ``.dark`` or ``data-theme="dark"``
+* Added ``outline``, ``destructive`` and ``link`` variants to ``button``
+* Changed ``accordion`` and ``button`` to the kit's neutral look: Geist type, 8px corners, 1px rules and a neutral primary. Their props, markup and behaviour are unchanged, but ``button``'s ``secondary`` variant is now a soft fill (the outlined look is ``outline``), ``ghost`` no longer trims its padding (``link`` does), and ``lg`` is 40px rather than 48px
+* Changed the custom properties the components read. ``--color-accent``, ``--color-accent-600``, ``--color-accent-700``, ``--font-heading``, ``--font-heading-weight`` and ``--space-*`` are no longer used; solid fills now come from ``--color-primary`` and ``--color-primary-contrast``, and type from ``--font-body``
+
 .. _v_1_0_0a2:
 
 1.0.0a2 (2026-10-02)

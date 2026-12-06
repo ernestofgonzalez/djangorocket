@@ -1,0 +1,222 @@
+{% raw %}
+{% comment %}
+    Pagination — links between the pages of a long list. It reads a Django
+    `Page` object directly, so a paginated view needs nothing but the include.
+
+    Usage
+    -----
+        {% include "components/ui/pagination/pagination.html" with page_obj=page_obj %}
+
+    Props
+    -----
+    page_obj        Required. A Django Page: the current page and its paginator.
+    simple          Optional. True shows "Page 2 of 10" with previous and next
+                    only, for tight spaces and long lists. Defaults to False.
+    query           Optional. Query string kept on every link, ending with "&" —
+                    e.g. "q=stripe&".
+    page_param      Optional. Name of the page number's query parameter.
+                    Defaults to "page".
+    previous_label  Optional. Text of the previous-page link. Defaults to
+                    "Previous".
+    next_label      Optional. Text of the next-page link. Defaults to "Next".
+    label           Optional. Accessible name of the navigation landmark.
+                    Defaults to "Pagination".
+    always_show     Optional. True renders the component even when there is only
+                    one page. Defaults to False.
+    extra_classes   Optional. Appended to the class list, as a layout hook.
+    omit_assets     Optional. True skips the <style> block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-bg, --color-muted, --color-input,
+    --color-ring, --font-body, --radius-md), each with a fallback baked in, so
+    the component looks right on a page that does not define them and follows
+    the theme on a page that does. Dark fallbacks apply under an ancestor with
+    .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-pagination {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-pgn-ink: var(--color-text, #0a0a0a);
+        --dr-pgn-muted-ink: var(--color-text-muted, #636363);
+        --dr-pgn-ground: var(--color-bg, #ffffff);
+        --dr-pgn-muted: var(--color-muted, #f5f5f5);
+        --dr-pgn-edge: var(--color-input, #d4d4d4);
+        --dr-pgn-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-pgn-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-pgn-radius: var(--radius-md, 8px);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-pagination {
+        --dr-pgn-ink: var(--color-text, #fafafa);
+        --dr-pgn-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-pgn-ground: var(--color-bg, #0a0a0a);
+        --dr-pgn-muted: var(--color-muted, #1c1c1c);
+        --dr-pgn-edge: var(--color-input, #3a3a3a);
+        --dr-pgn-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        font-family: var(--dr-pgn-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-pgn-ink);
+    }
+
+    .dr-pagination,
+    .dr-pagination *,
+    .dr-pagination *::before,
+    .dr-pagination *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-pagination__link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: var(--dr-pgn-radius);
+        font-weight: 500;
+        color: inherit;
+        text-decoration: none;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-pagination__link[aria-current="page"] {
+        background: var(--dr-pgn-ground);
+        border-color: var(--dr-pgn-edge);
+    }
+
+    .dr-pagination__link--disabled {
+        opacity: 0.5;
+    }
+
+    a.dr-pagination__link:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-pgn-ring);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        a.dr-pagination__link:hover {
+            background: var(--dr-pgn-muted);
+        }
+    }
+
+    .dr-pagination__chevron {
+        flex: none;
+        width: 14px;
+        height: 14px;
+    }
+
+    [dir="rtl"] .dr-pagination__chevron {
+        transform: scaleX(-1);
+    }
+
+    .dr-pagination__ellipsis {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        min-height: 36px;
+        color: var(--dr-pgn-muted-ink);
+    }
+
+    /* — simple — a status line, then previous and next as outlined buttons — */
+
+    .dr-pagination--simple {
+        gap: 8px;
+    }
+
+    .dr-pagination__status {
+        margin-right: auto;
+        color: var(--dr-pgn-muted-ink);
+    }
+
+    .dr-pagination--simple .dr-pagination__link {
+        border-color: var(--dr-pgn-edge);
+    }
+
+    @media (pointer: coarse) {
+        .dr-pagination__link {
+            min-width: 44px;
+            min-height: 44px;
+        }
+    }
+    </style>
+{% endif %}
+{% with pgn_param=page_param|default:"page" pgn_last=page_obj.paginator.num_pages pgn_current=page_obj.number %}
+    {% if pgn_last > 1 or always_show %}
+        <nav class="dr-pagination{% if simple %} dr-pagination--simple{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+             aria-label="{{ label|default:"Pagination" }}">
+            {% if simple %}
+                <span class="dr-pagination__status">Page {{ pgn_current }} of {{ pgn_last }}</span>
+            {% endif %}
+            {% if page_obj.has_previous %}
+                <a class="dr-pagination__link"
+                   href="?{{ query }}{{ pgn_param }}={{ page_obj.previous_page_number|stringformat:"d" }}"
+                   rel="prev">
+            {% else %}
+                <span class="dr-pagination__link dr-pagination__link--disabled" aria-disabled="true">
+            {% endif %}
+            <svg class="dr-pagination__chevron"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="m15 6-6 6 6 6" />
+            </svg>
+            {{ previous_label|default:"Previous" }}
+            {% if page_obj.has_previous %}</a>{% else %}</span>{% endif %}
+            {% if not simple %}
+                {% for number in page_obj.paginator.page_range %}
+                    {% if number == pgn_current %}
+                        <a class="dr-pagination__link"
+                           href="?{{ query }}{{ pgn_param }}={{ number|stringformat:"d" }}"
+                           aria-current="page">{{ number }}</a>
+                    {% elif number == 1 or number == pgn_last or number >= pgn_current|add:"-1" and number <= pgn_current|add:"1" %}
+                        <a class="dr-pagination__link" href="?{{ query }}{{ pgn_param }}={{ number|stringformat:"d" }}">{{ number }}</a>
+                    {% elif number == pgn_current|add:"-2" or number == pgn_current|add:"2" %}
+                        <span class="dr-pagination__ellipsis" aria-hidden="true">…</span>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a class="dr-pagination__link"
+                   href="?{{ query }}{{ pgn_param }}={{ page_obj.next_page_number|stringformat:"d" }}"
+                   rel="next">
+            {% else %}
+                <span class="dr-pagination__link dr-pagination__link--disabled" aria-disabled="true">
+            {% endif %}
+            {{ next_label|default:"Next" }}
+            <svg class="dr-pagination__chevron"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="m9 6 6 6-6 6" />
+            </svg>
+            {% if page_obj.has_next %}</a>{% else %}</span>{% endif %}
+        </nav>
+    {% endif %}
+{% endwith %}
+{% endraw %}
