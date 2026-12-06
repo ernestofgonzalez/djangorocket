@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dataforseo": {
+      "command": "python3",
+      "args": ["tools/mcp_dataforseo.py"]
+    }
+  }
+}
