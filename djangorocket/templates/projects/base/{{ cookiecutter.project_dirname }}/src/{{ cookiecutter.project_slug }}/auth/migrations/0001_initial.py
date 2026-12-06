@@ -2,9 +2,10 @@
 
 import django.utils.timezone
 import phonenumber_field.modelfields
+from django.db import migrations, models
+
 import {{ cookiecutter.project_slug }}.auth.models
 import {{ cookiecutter.project_slug }}.utils
-from django.db import migrations, models
 
 
 class Migration(migrations.Migration):

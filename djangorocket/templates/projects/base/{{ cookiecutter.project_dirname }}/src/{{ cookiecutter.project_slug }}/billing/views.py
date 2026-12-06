@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
 from {{cookiecutter.project_slug}}.billing.forms import UpdateBillingInformationForm
 from {{cookiecutter.project_slug}}.model_loaders import get_stripe_customer_model
 
@@ -19,9 +20,7 @@ def billing_settings_view(request):
     }
 
     stripe.api_key = settings.STRIPE_SECRET_KEY
-    subscription = stripe.Subscription.retrieve(
-        request.user.stripe_customer.stripe_subscription_id
-    )
+    stripe.Subscription.retrieve(request.user.stripe_customer.stripe_subscription_id)
 
     form = UpdateBillingInformationForm(
         request.POST or None,
@@ -149,9 +148,9 @@ def stripe_webhook_view(request):
 
     try:
         event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
-    except ValueError as e:
+    except ValueError:
         return HttpResponse(status=400)
-    except stripe.error.SignatureVerificationError as e:
+    except stripe.error.SignatureVerificationError:
         return HttpResponse(status=400)
 
     if event["type"] == "checkout.session.completed":
@@ -171,9 +170,7 @@ def stripe_webhook_view(request):
             stripe_customer_id=session["customer"],
         )
 
-        subscription = stripe.Subscription.retrieve(
-            stripe_customer.stripe_subscription_id
-        )
+        stripe.Subscription.retrieve(stripe_customer.stripe_subscription_id)
 
         # Check if subscription is still active
         # If subscription is active do nothing

@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
 from {{cookiecutter.project_slug}}.auth.forms import (
     LoginForm,
     RegisterForm,
@@ -132,11 +133,13 @@ def register_view(request):
                 user.set_password(form.cleaned_data["password"])
                 user.save()
 
-                create_subscription_for_user(user, settings.SUBSCRIPTION_TRIAL_PERIOD_DAYS)
+                create_subscription_for_user(
+                    user, settings.SUBSCRIPTION_TRIAL_PERIOD_DAYS
+                )
 
                 login(request, user)
                 return redirect("index")
-            except IntegrityError as e:
+            except IntegrityError:
                 form.add_error(
                     None, "This email address is already associated with an account."
                 )
@@ -159,7 +162,7 @@ def signin_with_google_view(request):
 
     try:
         idinfo = validate_google_id_token(request)
-    except Exception as e:
+    except Exception:
         if next is None:
             return redirect("{{cookiecutter.project_slug}}-auth:register")
         return redirect(next)
@@ -172,9 +175,9 @@ def signin_with_google_view(request):
         user.name = idinfo["name"]
         user.set_unusable_password()
         create_subscription_for_user(user, settings.SUBSCRIPTION_TRIAL_PERIOD_DAYS)
-    
+
     user.google_id = idinfo["sub"]
     user.save()
 
     login(request, user)
-    return redirect("index") 
+    return redirect("index")
