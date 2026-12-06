@@ -1,0 +1,396 @@
+{% raw %}
+{% comment %}
+    Dropdown menu — a button that opens a short list of actions or destinations.
+    Use it for the account menu and for row actions that do not fit inline.
+
+    Usage
+    -----
+        {% include "components/ui/dropdown-menu/dropdown-menu.html" with label="My account" heading=user.email items=account_items %}
+
+    Props
+    -----
+    label           Required. The trigger's text.
+    items           Required. The menu entries. See the item keys below.
+    heading         Optional. A muted line at the top of the menu, e.g. the
+                    signed-in email.
+    align           Optional. "start" lines the menu up with the trigger's
+                    leading edge, "end" with its trailing edge — use "end" for a
+                    trigger at the right of the page. Defaults to "start".
+    menu_id         Optional. DOM id of the menu. Set it when a page has more
+                    than one. Defaults to "dropdown-menu".
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the style/script block. Pass it on
+                    every include after the first one on a page. Defaults to
+                    False.
+
+    Item keys
+    ---------
+    label           Optional. The entry's text.
+    href            Optional. Makes the entry a link.
+    action          Optional. Makes the entry a POST form to this URL, with the
+                    CSRF token. Use it for anything that changes state.
+    shortcut        Optional. A keyboard hint shown at the end of the row.
+                    Display only: bind the key yourself.
+    destructive     Optional. True colors the entry as destructive.
+    disabled        Optional. True dims the entry and takes it out of the
+                    arrow-key ring.
+    separator       Optional. True draws a rule instead of an entry.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-surface, --color-muted,
+    --color-divider, --color-input, --color-danger, --color-ring, --shadow-lg,
+    --font-body, --font-mono, --radius-md), each with a fallback baked in, so
+    the component looks right on a page that does not define them and follows
+    the theme on a page that does. Dark fallbacks apply under an ancestor with
+    .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-dropdown-menu {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-ddm-ink: var(--color-text, #0a0a0a);
+        --dr-ddm-muted-ink: var(--color-text-muted, #636363);
+        --dr-ddm-surface: var(--color-surface, #ffffff);
+        --dr-ddm-muted: var(--color-muted, #f5f5f5);
+        --dr-ddm-divider: var(--color-divider, #e5e5e5);
+        --dr-ddm-edge: var(--color-input, #d4d4d4);
+        --dr-ddm-danger: var(--color-danger, #c81e1e);
+        --dr-ddm-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-ddm-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.12));
+        --dr-ddm-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-ddm-font-mono: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+        --dr-ddm-radius: var(--radius-md, 8px);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-dropdown-menu {
+        --dr-ddm-ink: var(--color-text, #fafafa);
+        --dr-ddm-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-ddm-surface: var(--color-surface, #111111);
+        --dr-ddm-muted: var(--color-muted, #1c1c1c);
+        --dr-ddm-divider: var(--color-divider, #262626);
+        --dr-ddm-edge: var(--color-input, #3a3a3a);
+        --dr-ddm-danger: var(--color-danger, #f87171);
+        --dr-ddm-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+        --dr-ddm-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.55));
+    }
+
+    .dr-dropdown-menu {
+        position: relative;
+        display: inline-block;
+        font-family: var(--dr-ddm-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-ddm-ink);
+    }
+
+    .dr-dropdown-menu,
+    .dr-dropdown-menu *,
+    .dr-dropdown-menu *::before,
+    .dr-dropdown-menu *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-dropdown-menu__trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 0 12px;
+        background: transparent;
+        border: 1px solid var(--dr-ddm-edge);
+        border-radius: var(--dr-ddm-radius);
+        font: inherit;
+        font-weight: 500;
+        color: inherit;
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-dropdown-menu__trigger[aria-expanded="true"] {
+        background: var(--dr-ddm-muted);
+    }
+
+    .dr-dropdown-menu__trigger:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-ddm-ring);
+    }
+
+    .dr-dropdown-menu__chevron {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        color: var(--dr-ddm-muted-ink);
+    }
+
+    .dr-dropdown-menu__menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        width: max-content;
+        min-width: 224px;
+        max-width: calc(100vw - 32px);
+        padding: 4px;
+        background: var(--dr-ddm-surface);
+        border: 1px solid var(--dr-ddm-divider);
+        border-radius: 10px;
+        box-shadow: var(--dr-ddm-shadow);
+    }
+
+    .dr-dropdown-menu__menu[hidden] {
+        display: none;
+    }
+
+    .dr-dropdown-menu--end .dr-dropdown-menu__menu {
+        left: auto;
+        right: 0;
+    }
+
+    .dr-dropdown-menu__heading {
+        padding: 6px 8px;
+        font-size: 13px;
+        color: var(--dr-ddm-muted-ink);
+    }
+
+    .dr-dropdown-menu__separator {
+        height: 1px;
+        margin: 2px -4px;
+        background: var(--dr-ddm-divider);
+    }
+
+    .dr-dropdown-menu__form {
+        display: contents;
+    }
+
+    .dr-dropdown-menu__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        min-height: 32px;
+        padding: 6px 8px;
+        background: transparent;
+        border: 0;
+        border-radius: 6px;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+    }
+
+    /* Keyboard focus and pointer hover share one highlight, as in a native menu. */
+    .dr-dropdown-menu__item:focus-visible {
+        background: var(--dr-ddm-muted);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .dr-dropdown-menu__trigger:hover,
+        .dr-dropdown-menu__item:hover:not([aria-disabled="true"]) {
+            background: var(--dr-ddm-muted);
+        }
+    }
+
+    .dr-dropdown-menu__item--destructive {
+        color: var(--dr-ddm-danger);
+    }
+
+    .dr-dropdown-menu__item[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dr-dropdown-menu__shortcut {
+        font-family: var(--dr-ddm-font-mono);
+        font-size: 12px;
+        color: var(--dr-ddm-muted-ink);
+    }
+
+    @media (pointer: coarse) {
+        .dr-dropdown-menu__trigger,
+        .dr-dropdown-menu__item {
+            min-height: 44px;
+        }
+    }
+    </style>
+{% endif %}
+{% with ddm_id=menu_id|default:"dropdown-menu" %}
+    <div class="dr-dropdown-menu{% if align == "end" %} dr-dropdown-menu--end{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+         data-dr-dropdown>
+        <button type="button"
+                class="dr-dropdown-menu__trigger"
+                id="{{ ddm_id }}-trigger"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="{{ ddm_id }}"
+                data-dr-dropdown-trigger>
+            {{ label }}
+            <svg class="dr-dropdown-menu__chevron"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </button>
+        <div class="dr-dropdown-menu__menu"
+             id="{{ ddm_id }}"
+             role="menu"
+             aria-labelledby="{{ ddm_id }}-trigger"
+             data-dr-dropdown-menu
+             hidden>
+            {% if heading %}
+                <div class="dr-dropdown-menu__heading">{{ heading }}</div>
+                <div class="dr-dropdown-menu__separator" role="separator"></div>
+            {% endif %}
+            {% for item in items %}
+                {% if item.separator %}
+                    <div class="dr-dropdown-menu__separator" role="separator"></div>
+                {% elif item.disabled %}
+                    <span class="dr-dropdown-menu__item" role="menuitem" aria-disabled="true">{{ item.label }}</span>
+                {% elif item.action %}
+                    <form class="dr-dropdown-menu__form" role="none" method="post" action="{{ item.action }}">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="dr-dropdown-menu__item{% if item.destructive %} dr-dropdown-menu__item--destructive{% endif %}"
+                                role="menuitem"
+                                tabindex="-1">
+                            {{ item.label }}
+                            {% if item.shortcut %}<span class="dr-dropdown-menu__shortcut" aria-hidden="true">{{ item.shortcut }}</span>{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <a class="dr-dropdown-menu__item{% if item.destructive %} dr-dropdown-menu__item--destructive{% endif %}"
+                       role="menuitem"
+                       tabindex="-1"
+                       href="{{ item.href|default:"#" }}">
+                        {{ item.label }}
+                        {% if item.shortcut %}<span class="dr-dropdown-menu__shortcut" aria-hidden="true">{{ item.shortcut }}</span>{% endif %}
+                    </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+{% endwith %}
+{% if not omit_assets %}
+    <script>
+    (function () {
+        if (window.__drDropdownReady) return;
+        window.__drDropdownReady = true;
+
+        var ROOT = "[data-dr-dropdown]";
+        var TRIGGER = "[data-dr-dropdown-trigger]";
+        var ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
+
+        function closest(node, selector) {
+            return node && node.closest ? node.closest(selector) : null;
+        }
+
+        function parts(root) {
+            return {
+                trigger: root.querySelector(TRIGGER),
+                menu: root.querySelector("[data-dr-dropdown-menu]")
+            };
+        }
+
+        function items(root) {
+            return Array.prototype.slice.call(root.querySelectorAll(ITEM));
+        }
+
+        function setOpen(root, open) {
+            var p = parts(root);
+            if (!p.trigger || !p.menu) return;
+            p.trigger.setAttribute("aria-expanded", open ? "true" : "false");
+            if (open) p.menu.removeAttribute("hidden");
+            else p.menu.setAttribute("hidden", "");
+        }
+
+        function isOpen(root) {
+            var trigger = root.querySelector(TRIGGER);
+            return !!trigger && trigger.getAttribute("aria-expanded") === "true";
+        }
+
+        function closeAll(except) {
+            Array.prototype.forEach.call(document.querySelectorAll(ROOT), function (root) {
+                if (root !== except && isOpen(root)) setOpen(root, false);
+            });
+        }
+
+        function openAndFocus(root, last) {
+            closeAll(root);
+            setOpen(root, true);
+            var list = items(root);
+            if (list.length) list[last ? list.length - 1 : 0].focus();
+        }
+
+        document.addEventListener("click", function (event) {
+            var trigger = closest(event.target, TRIGGER);
+            if (trigger) {
+                var root = closest(trigger, ROOT);
+                if (isOpen(root)) setOpen(root, false);
+                else openAndFocus(root, false);
+                return;
+            }
+            /* Choosing an entry, or clicking anywhere else, closes every menu. The
+               entry's own link or form still goes ahead. */
+            closeAll(null);
+        });
+
+        document.addEventListener("keydown", function (event) {
+            var root = closest(event.target, ROOT);
+            if (!root) return;
+            var onTrigger = !!closest(event.target, TRIGGER);
+
+            if (onTrigger && !isOpen(root)) {
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    openAndFocus(root, event.key === "ArrowUp");
+                }
+                return;
+            }
+            if (!isOpen(root)) return;
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+                setOpen(root, false);
+                parts(root).trigger.focus();
+                return;
+            }
+            if (event.key === "Tab") {
+                /* Let focus move on, and do not leave an open menu behind it. */
+                setOpen(root, false);
+                return;
+            }
+
+            var keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+            if (keys.indexOf(event.key) === -1) return;
+            var list = items(root);
+            if (!list.length) return;
+            var index = list.indexOf(document.activeElement);
+            var next =
+                event.key === "Home" ? 0 :
+                event.key === "End" ? list.length - 1 :
+                event.key === "ArrowDown" ? (index + 1) % list.length :
+                (index - 1 + list.length) % list.length;
+            event.preventDefault();
+            list[next].focus();
+        });
+    })();
+    </script>
+{% endif %}
+{% endraw %}

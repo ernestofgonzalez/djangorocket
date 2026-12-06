@@ -118,6 +118,17 @@ In order to get started with your development there are a few things you need to
 
 Go to :doc:`Development <development>` for a step-by-step guide.
 
+UI components
+-------------
+
+Your project opens on a landing page built from six components of the Django Rocket UI kit: card, button, badge, input, switch and alert. Fourteen more are one command away
+
+.. code-block:: sh
+
+   djangorocket add dialog table toast
+
+Each component is a single Django template in your own project, so you can theme it or edit it freely. See :doc:`UI components <components>` for how to add, use and customize them.
+
 License
 -------
 
@@ -131,6 +142,7 @@ Django Rocket is distributed under the Apache License 2.0. You can `read the ful
    self
    initial-project-structure
    development
+   components
    changelog
 
 

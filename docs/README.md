@@ -4,9 +4,9 @@ Two halves, side by side, with different audiences.
 
 **Published documentation** — the Sphinx tree users read at
 [djangorocket.com](https://djangorocket.com): `conf.py`, `index.rst`,
-`development.rst`, `initial-project-structure.rst`, `changelog.rst`, and
-`_build/`. Everything here is reStructuredText, built with `make -C docs html`,
-and published on every push to `main` by `.github/workflows/docs.yml`, which
+`development.rst`, `components.rst`, `initial-project-structure.rst`,
+`changelog.rst`, and `_build/`. Everything here is reStructuredText, built with
+`make -C docs html`, and published on every push to `main` by `.github/workflows/docs.yml`, which
 builds it and force-pushes the result to the `gh-pages` branch.
 
 **Internal documentation** — the Markdown directories below, which are not part

@@ -1,0 +1,252 @@
+{% raw %}
+{% comment %}
+    Select — a labelled dropdown for picking one value from a list. It styles
+    the native select, so the option list, type-ahead and the mobile picker are
+    the platform's own.
+
+    Usage
+    -----
+        {% include "components/ui/select/select.html" with name="plan" label="Plan" options=plan_options value="pro" %}
+
+    Props
+    -----
+    name            Required. The form field name. Also seeds the DOM id.
+    options         Required. The choices. See the option keys below.
+    label           Optional. The visible label, tied to the control.
+    value           Optional. The selected option's value.
+    placeholder     Optional. An empty first option, e.g. "Select a plan". Shown
+                    muted until a real option is picked.
+    help_text       Optional. A line under the control, announced with it.
+    error           Optional. An error message. Marks the control invalid and
+                    colors its edge.
+    required        Optional. True marks the label with an asterisk and sets the
+                    required attribute. Defaults to False.
+    disabled        Optional. True dims the control and takes it out of the tab
+                    order. Defaults to False.
+    select_id       Optional. DOM id of the control. Matches Django's form ids
+                    by default. Defaults to "id_<name>".
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the style block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Option keys
+    -----------
+    value           Required. Submitted with the form. A (value, label) pair
+                    works too.
+    label           Required. The text shown.
+    disabled        Optional. True greys the option out and makes it
+                    unselectable. Mappings only.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-muted, --color-input,
+    --color-danger, --color-ring, --font-body, --radius-md, --color-surface),
+    each with a fallback baked in, so the component looks right on a page that
+    does not define them and follows the theme on a page that does. Dark
+    fallbacks apply under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-select {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-sel-ink: var(--color-text, #0a0a0a);
+        --dr-sel-muted-ink: var(--color-text-muted, #636363);
+        --dr-sel-muted: var(--color-muted, #f5f5f5);
+        --dr-sel-edge: var(--color-input, #d4d4d4);
+        --dr-sel-danger: var(--color-danger, #c81e1e);
+        --dr-sel-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-sel-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-sel-radius: var(--radius-md, 8px);
+        --dr-sel-surface: var(--color-surface, #ffffff);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-select {
+        --dr-sel-ink: var(--color-text, #fafafa);
+        --dr-sel-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-sel-muted: var(--color-muted, #1c1c1c);
+        --dr-sel-edge: var(--color-input, #3a3a3a);
+        --dr-sel-danger: var(--color-danger, #f87171);
+        --dr-sel-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+        --dr-sel-surface: var(--color-surface, #111111);
+    }
+
+    .dr-select {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: var(--dr-sel-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-sel-ink);
+    }
+
+    .dr-select,
+    .dr-select *,
+    .dr-select *::before,
+    .dr-select *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-select__label {
+        font-weight: 500;
+    }
+
+    .dr-select__required {
+        margin-left: 2px;
+        color: var(--dr-sel-danger);
+    }
+
+    .dr-select__control {
+        width: 100%;
+        min-height: 36px;
+        padding: 0 12px;
+        background: transparent;
+        border: 1px solid var(--dr-sel-edge);
+        border-radius: var(--dr-sel-radius);
+        font: inherit;
+        color: inherit;
+        /* Transparent until forced-colors mode paints it: the visible ring is the
+           shadow below, which that mode drops. */
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-select__control::placeholder {
+        color: var(--dr-sel-muted-ink);
+        opacity: 1;
+    }
+
+    .dr-select__control:focus-visible {
+        border-color: var(--dr-sel-muted-ink);
+        box-shadow: 0 0 0 3px var(--dr-sel-ring);
+    }
+
+    .dr-select--invalid .dr-select__control {
+        border-color: var(--dr-sel-danger);
+    }
+
+    .dr-select__control:disabled {
+        background: var(--dr-sel-muted);
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dr-select--disabled .dr-select__label {
+        opacity: 0.5;
+    }
+
+    .dr-select__help,
+    .dr-select__error {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .dr-select__help {
+        color: var(--dr-sel-muted-ink);
+    }
+
+    .dr-select__error {
+        color: var(--dr-sel-danger);
+    }
+
+    /* A finger needs 44px, and iOS zooms the page on a focused field set below
+       16px. */
+    @media (pointer: coarse) {
+        .dr-select__control {
+            min-height: 44px;
+            font-size: 16px;
+        }
+    }
+
+    .dr-select__wrap {
+        position: relative;
+    }
+
+    .dr-select__control {
+        -webkit-appearance: none;
+        appearance: none;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    /* The open list is the browser's own; give it the surface so it does not
+       open white on a dark page. */
+    .dr-select__control option {
+        background: var(--dr-sel-surface);
+        color: var(--dr-sel-ink);
+    }
+
+    .dr-select__control:has(option[value=""]:checked) {
+        color: var(--dr-sel-muted-ink);
+    }
+
+    .dr-select__chevron {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        width: 16px;
+        height: 16px;
+        margin-top: -8px;
+        color: var(--dr-sel-muted-ink);
+        pointer-events: none;
+    }
+    </style>
+{% endif %}
+{% with fld_name=name|default:"" %}
+    {% firstof select_id "id_"|add:fld_name as sel_id %}
+    <div class="dr-select{% if error %} dr-select--invalid{% endif %}{% if disabled %} dr-select--disabled{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}">
+        {% if label %}
+            <label class="dr-select__label" for="{{ sel_id }}">
+                {{ label }}
+                {% if required %}<span class="dr-select__required" aria-hidden="true">*</span>{% endif %}
+            </label>
+        {% endif %}
+        <div class="dr-select__wrap">
+            <select class="dr-select__control"
+                    id="{{ sel_id }}"
+                    {% if name %}name="{{ name }}"{% endif %}
+                    {% if required %}required{% endif %}
+                    {% if disabled %}disabled{% endif %}
+                    {% if error %}aria-invalid="true"{% endif %}
+                    {% if error or help_text %}aria-describedby="{% if error %}{{ sel_id }}-error{% endif %}{% if error and help_text %} {% endif %}{% if help_text %}{{ sel_id }}-help{% endif %}"{% endif %}>
+                {% if placeholder %}
+                    <option value=""{% if not value %} selected{% endif %}>{{ placeholder }}</option>
+                {% endif %}
+                {% for option in options %}
+                    {% comment %}A (value, label) pair has no label key. Read through
+                    stringformat so a value of 0 survives and a number is never localised.{% endcomment %}
+                    {% if option.label == None %}
+                        {% firstof option.0|stringformat:"s" as opt_value %}
+                        {% firstof option.1 as opt_label %}
+                    {% else %}
+                        {% firstof option.value|stringformat:"s" as opt_value %}
+                        {% firstof option.label as opt_label %}
+                    {% endif %}
+                    <option value="{{ opt_value }}"
+                            {% if opt_value == value|stringformat:"s" %}selected{% endif %}
+                            {% if option.disabled %}disabled{% endif %}>
+                        {{ opt_label }}
+                    </option>
+                {% endfor %}
+            </select>
+            <svg class="dr-select__chevron"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </div>
+        {% if help_text %}<p class="dr-select__help" id="{{ sel_id }}-help">{{ help_text }}</p>{% endif %}
+        {% if error %}<p class="dr-select__error" id="{{ sel_id }}-error">{{ error }}</p>{% endif %}
+    </div>
+{% endwith %}
+{% endraw %}

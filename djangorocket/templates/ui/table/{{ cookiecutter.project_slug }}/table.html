@@ -1,0 +1,229 @@
+{% raw %}
+{% comment %}
+    Table — rows of records with the same fields, for comparing and scanning:
+    API keys, invoices, members. It scrolls sideways inside its own box on a
+    narrow screen.
+
+    Usage
+    -----
+        {% include "components/ui/table/table.html" with columns=key_columns rows=key_rows caption="API keys" %}
+
+    Props
+    -----
+    columns         Required. The header cells, in order: a string, or a mapping
+                    with the keys below.
+    rows            Required. A list of rows; each row is a list of cells in
+                    column order.
+    caption         Optional. Names the table for screen readers and is shown as
+                    its title bar. Give one whenever the page has more than one
+                    table.
+    caption_hidden  Optional. True keeps the caption for screen readers and
+                    hides it from view, when a heading already names the table.
+                    Defaults to False.
+    empty_text      Optional. Shown in place of the rows when there are none.
+                    Defaults to "Nothing to show yet.".
+    dense           Optional. True tightens rows from 48px to 40px, for long
+                    lists. Defaults to False.
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the style block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Column keys
+    -----------
+    label           Required. The header text.
+    align           Optional. "end" right-aligns the column, for numbers and row
+                    actions.
+    mono            Optional. True sets the column's cells in the mono face, for
+                    ids and keys.
+    muted           Optional. True sets the column's cells in the secondary text
+                    color.
+    wrap            Optional. True lets the column's cells wrap, for
+                    descriptions and other prose. Every other cell stays on one
+                    line.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-bg, --color-muted,
+    --color-divider, --font-body, --font-mono), each with a fallback baked in,
+    so the component looks right on a page that does not define them and follows
+    the theme on a page that does. Dark fallbacks apply under an ancestor with
+    .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-table {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-tbl-ink: var(--color-text, #0a0a0a);
+        --dr-tbl-muted-ink: var(--color-text-muted, #636363);
+        --dr-tbl-ground: var(--color-bg, #ffffff);
+        --dr-tbl-muted: var(--color-muted, #f5f5f5);
+        --dr-tbl-divider: var(--color-divider, #e5e5e5);
+        --dr-tbl-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-tbl-font-mono: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-table {
+        --dr-tbl-ink: var(--color-text, #fafafa);
+        --dr-tbl-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-tbl-ground: var(--color-bg, #0a0a0a);
+        --dr-tbl-muted: var(--color-muted, #1c1c1c);
+        --dr-tbl-divider: var(--color-divider, #262626);
+    }
+
+    .dr-table {
+        --dr-tbl-row: 48px;
+
+        font-family: var(--dr-tbl-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-tbl-ink);
+    }
+
+    .dr-table,
+    .dr-table *,
+    .dr-table *::before,
+    .dr-table *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-table--dense {
+        --dr-tbl-row: 40px;
+    }
+
+    .dr-table__scroll {
+        overflow-x: auto;
+        background: var(--dr-tbl-ground);
+        border: 1px solid var(--dr-tbl-divider);
+        border-radius: 10px;
+    }
+
+    .dr-table__scroll:focus-visible {
+        outline: 2px solid var(--dr-tbl-ink);
+        outline-offset: 2px;
+    }
+
+    .dr-table__table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    /* The caption is the box's title bar, so the name stays with the table when
+       the box scrolls or the page reflows. */
+    .dr-table__caption {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--dr-tbl-divider);
+        font-weight: 500;
+        text-align: left;
+        caption-side: top;
+    }
+
+    .dr-table__caption--hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .dr-table__head {
+        height: 40px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--dr-tbl-divider);
+        font-weight: 500;
+        color: var(--dr-tbl-muted-ink);
+        white-space: nowrap;
+    }
+
+    /* Cells keep to one line and the box scrolls: a date or an id broken over
+       two lines is harder to scan than a table that scrolls. A column that holds
+       prose opts back in with wrap. */
+    .dr-table__cell {
+        height: var(--dr-tbl-row);
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--dr-tbl-divider);
+        white-space: nowrap;
+    }
+
+    .dr-table__cell--wrap {
+        min-width: 240px;
+        white-space: normal;
+    }
+
+    .dr-table__row:last-child .dr-table__cell {
+        border-bottom: 0;
+    }
+
+    /* The first column names the record. */
+    .dr-table__cell:first-child {
+        font-weight: 500;
+    }
+
+    .dr-table__head--end,
+    .dr-table__cell--end {
+        text-align: right;
+    }
+
+    .dr-table__cell--mono {
+        font-family: var(--dr-tbl-font-mono);
+        font-size: 13px;
+    }
+
+    .dr-table__cell--muted {
+        color: var(--dr-tbl-muted-ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .dr-table__row:hover {
+            background: var(--dr-tbl-muted);
+        }
+    }
+
+    .dr-table__empty {
+        padding: 32px 16px;
+        color: var(--dr-tbl-muted-ink);
+        text-align: center;
+    }
+    </style>
+{% endif %}
+<div class="dr-table{% if dense %} dr-table--dense{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}">
+    {% comment %}Focusable, so a keyboard user can scroll a table wider than its box.{% endcomment %}
+    <div class="dr-table__scroll" tabindex="0" role="group"{% if caption %} aria-label="{{ caption }}"{% endif %}>
+        <table class="dr-table__table">
+            {% if caption %}
+                <caption class="dr-table__caption{% if caption_hidden %} dr-table__caption--hidden{% endif %}">{{ caption }}</caption>
+            {% endif %}
+            <thead>
+                <tr>
+                    {% for column in columns %}
+                        <th scope="col" class="dr-table__head{% if column.align %} dr-table__head--{{ column.align }}{% endif %}">{% firstof column.label column %}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr class="dr-table__row">
+                        {% for cell in row %}
+                            {% comment %}A template cannot index columns by position, so each cell walks
+                            them to pick up its own column's alignment and face.{% endcomment %}
+                            {% with cell_index=forloop.counter %}
+                                <td class="dr-table__cell{% for column in columns %}{% if forloop.counter == cell_index %}{% if column.align %} dr-table__cell--{{ column.align }}{% endif %}{% if column.mono %} dr-table__cell--mono{% endif %}{% if column.muted %} dr-table__cell--muted{% endif %}{% if column.wrap %} dr-table__cell--wrap{% endif %}{% endif %}{% endfor %}">{{ cell }}</td>
+                            {% endwith %}
+                        {% endfor %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="dr-table__empty" colspan="{{ columns|length }}">{{ empty_text|default:"Nothing to show yet." }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endraw %}

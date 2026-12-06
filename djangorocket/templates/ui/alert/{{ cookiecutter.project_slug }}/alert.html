@@ -1,0 +1,199 @@
+{% raw %}
+{% comment %}
+    Alert — a message that sits in the page and stays there: a notice about the
+    account, a confirmation, a problem that needs fixing. Use a toast for
+    feedback that should go away on its own.
+
+    Usage
+    -----
+        {% include "components/ui/alert/alert.html" with title="Payment failed" description="We couldn't charge your card. Update it to avoid losing access." variant="destructive" %}
+
+    Props
+    -----
+    title           Optional. The message in a few words. Give at least one of
+                    title and description.
+    description     Optional. The detail: what happened and what to do about it.
+    variant         Optional. "default" (information), "success" or
+                    "destructive". Sets the icon, and for destructive the color
+                    of the edge and text. Defaults to "default".
+    action_label    Optional. Label of a link at the end of the alert, e.g.
+                    "Update card". Needs action_href.
+    action_href     Optional. Where the action goes.
+    role            Optional. The live-region role. Defaults to "alert" for
+                    destructive and "status" otherwise.
+    extra_classes   Optional. Appended to the class list, as a layout hook.
+    omit_assets     Optional. True skips the style block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-bg, --color-divider,
+    --color-input, --color-success, --color-danger, --color-ring, --font-body,
+    --radius-md), each with a fallback baked in, so the component looks right on
+    a page that does not define them and follows the theme on a page that does.
+    Dark fallbacks apply under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-alert {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-alr-ink: var(--color-text, #0a0a0a);
+        --dr-alr-muted-ink: var(--color-text-muted, #636363);
+        --dr-alr-ground: var(--color-bg, #ffffff);
+        --dr-alr-divider: var(--color-divider, #e5e5e5);
+        --dr-alr-edge: var(--color-input, #d4d4d4);
+        --dr-alr-success: var(--color-success, #047857);
+        --dr-alr-danger: var(--color-danger, #c81e1e);
+        --dr-alr-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-alr-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-alr-radius: var(--radius-md, 8px);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-alert {
+        --dr-alr-ink: var(--color-text, #fafafa);
+        --dr-alr-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-alr-ground: var(--color-bg, #0a0a0a);
+        --dr-alr-divider: var(--color-divider, #262626);
+        --dr-alr-edge: var(--color-input, #3a3a3a);
+        --dr-alr-success: var(--color-success, #34d399);
+        --dr-alr-danger: var(--color-danger, #f87171);
+        --dr-alr-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-alert {
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr);
+        align-items: start;
+        gap: 10px 12px;
+        padding: 14px 16px;
+        background: var(--dr-alr-ground);
+        border: 1px solid var(--dr-alr-divider);
+        border-radius: 10px;
+        font-family: var(--dr-alr-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-alr-ink);
+    }
+
+    .dr-alert,
+    .dr-alert *,
+    .dr-alert *::before,
+    .dr-alert *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-alert__icon {
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;
+    }
+
+    .dr-alert--success .dr-alert__icon {
+        color: var(--dr-alr-success);
+    }
+
+    .dr-alert__content {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .dr-alert__title {
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .dr-alert__description {
+        margin: 0;
+        color: var(--dr-alr-muted-ink);
+    }
+
+    .dr-alert--destructive {
+        border-color: var(--dr-alr-danger);
+        color: var(--dr-alr-danger);
+    }
+
+    .dr-alert--destructive .dr-alert__description {
+        color: inherit;
+    }
+
+    /* Narrow: the action sits under the message, in line with its text. */
+    .dr-alert__action {
+        grid-column: 2;
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--dr-alr-edge);
+        border-radius: var(--dr-alr-radius);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--dr-alr-ink);
+        text-decoration: none;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-alert__action:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-alr-ring);
+    }
+
+    /* Wide: the action moves to the end of the row. */
+    @media (min-width: 480px) {
+        .dr-alert:has(.dr-alert__action) {
+            grid-template-columns: 16px minmax(0, 1fr) auto;
+        }
+
+        .dr-alert__action {
+            grid-column: 3;
+            align-self: center;
+        }
+    }
+
+    @media (pointer: coarse) {
+        .dr-alert__action {
+            min-height: 44px;
+        }
+    }
+    </style>
+{% endif %}
+{% with alr_variant=variant|default:"default" %}
+    <div class="dr-alert dr-alert--{{ alr_variant }}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+         role="{% if role %}{{ role }}{% elif alr_variant == "destructive" %}alert{% else %}status{% endif %}">
+        <svg class="dr-alert__icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            {% if alr_variant == "destructive" %}
+                <path d="M12 3 2.5 20h19L12 3z" />
+                <path d="M12 10v4" />
+                <path d="M12 17v.5" />
+            {% elif alr_variant == "success" %}
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+            {% else %}
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5" />
+                <path d="M12 7.5v.5" />
+            {% endif %}
+        </svg>
+        <div class="dr-alert__content">
+            {% if title %}<p class="dr-alert__title">{{ title }}</p>{% endif %}
+            {% if description %}<p class="dr-alert__description">{{ description }}</p>{% endif %}
+        </div>
+        {% if action_label and action_href %}
+            <a class="dr-alert__action" href="{{ action_href }}">{{ action_label }}</a>
+        {% endif %}
+    </div>
+{% endwith %}
+{% endraw %}

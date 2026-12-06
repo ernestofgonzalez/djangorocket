@@ -1,0 +1,269 @@
+{% raw %}
+{% comment %}
+    Radio group — a set of options where exactly one can be chosen, all visible
+    at once. Use it for two to five choices; reach for a select when there are
+    more.
+
+    Usage
+    -----
+        {% include "components/ui/radio-group/radio-group.html" with name="interval" legend="Billing interval" options=interval_options value="monthly" %}
+
+    Props
+    -----
+    name            Required. The form field name every option shares.
+    options         Required. The choices. See the option keys below.
+    legend          Optional. The group's label, announced before each option.
+    value           Optional. The selected option's value.
+    card            Optional. True draws each option as an outlined card; the
+                    selected one gains a solid edge. Defaults to False.
+    inline          Optional. True lays the options out in a row that wraps.
+                    Defaults to False.
+    error           Optional. An error message under the group.
+    required        Optional. True requires a choice before the form submits.
+                    Defaults to False.
+    disabled        Optional. True disables every option. Defaults to False.
+    group_id        Optional. Prefix for the options' DOM ids. Defaults to
+                    "id_<name>".
+    extra_classes   Optional. Appended to the fieldset's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the style block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Option keys
+    -----------
+    value           Required. Submitted with the form. A (value, label) pair
+                    works too.
+    label           Required. The text beside the dot.
+    description     Optional. A muted line under the label. Mappings only.
+    disabled        Optional. True dims this option and makes it unselectable.
+                    Mappings only.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-muted, --color-divider,
+    --color-input, --color-primary, --color-danger, --color-ring, --font-body,
+    --radius-md), each with a fallback baked in, so the component looks right on
+    a page that does not define them and follows the theme on a page that does.
+    Dark fallbacks apply under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-radio-group {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-rad-ink: var(--color-text, #0a0a0a);
+        --dr-rad-muted-ink: var(--color-text-muted, #636363);
+        --dr-rad-muted: var(--color-muted, #f5f5f5);
+        --dr-rad-divider: var(--color-divider, #e5e5e5);
+        --dr-rad-edge: var(--color-input, #d4d4d4);
+        --dr-rad-primary: var(--color-primary, #171717);
+        --dr-rad-danger: var(--color-danger, #c81e1e);
+        --dr-rad-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-rad-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-rad-radius: var(--radius-md, 8px);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-radio-group {
+        --dr-rad-ink: var(--color-text, #fafafa);
+        --dr-rad-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-rad-muted: var(--color-muted, #1c1c1c);
+        --dr-rad-divider: var(--color-divider, #262626);
+        --dr-rad-edge: var(--color-input, #3a3a3a);
+        --dr-rad-primary: var(--color-primary, #fafafa);
+        --dr-rad-danger: var(--color-danger, #f87171);
+        --dr-rad-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-radio-group {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-family: var(--dr-rad-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-rad-ink);
+    }
+
+    .dr-radio-group,
+    .dr-radio-group *,
+    .dr-radio-group *::before,
+    .dr-radio-group *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-radio-group__legend {
+        margin-bottom: 12px;
+        padding: 0;
+        font-weight: 500;
+    }
+
+    .dr-radio-group__options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .dr-radio-group--inline .dr-radio-group__options {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+    }
+
+    .dr-radio-group__option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    .dr-radio-group__control {
+        -webkit-appearance: none;
+        appearance: none;
+        flex: none;
+        position: relative;
+        display: grid;
+        place-content: center;
+        width: 16px;
+        height: 16px;
+        margin: 2px 0 0;
+        background: transparent;
+        border: 1px solid var(--dr-rad-edge);
+        border-radius: 999px;
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-radio-group__control::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--dr-rad-primary);
+        opacity: 0;
+    }
+
+    .dr-radio-group__control:checked {
+        border-color: var(--dr-rad-primary);
+    }
+
+    .dr-radio-group__control:checked::after {
+        opacity: 1;
+    }
+
+    .dr-radio-group__control:focus-visible {
+        border-color: var(--dr-rad-muted-ink);
+        box-shadow: 0 0 0 3px var(--dr-rad-ring);
+    }
+
+    .dr-radio-group__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .dr-radio-group__description {
+        font-size: 13px;
+        color: var(--dr-rad-muted-ink);
+    }
+
+    .dr-radio-group__option--disabled,
+    .dr-radio-group:disabled .dr-radio-group__option {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dr-radio-group__option--disabled .dr-radio-group__control,
+    .dr-radio-group:disabled .dr-radio-group__control {
+        cursor: not-allowed;
+    }
+
+    /* — card style — */
+
+    .dr-radio-group--card .dr-radio-group__options {
+        gap: 8px;
+    }
+
+    .dr-radio-group--card .dr-radio-group__option {
+        padding: 12px;
+        border: 1px solid var(--dr-rad-divider);
+        border-radius: var(--dr-rad-radius);
+    }
+
+    .dr-radio-group--card .dr-radio-group__label {
+        font-weight: 500;
+    }
+
+    .dr-radio-group--card .dr-radio-group__option:has(.dr-radio-group__control:checked) {
+        border-color: var(--dr-rad-primary);
+        background: var(--dr-rad-muted);
+    }
+
+    .dr-radio-group__error {
+        margin: 12px 0 0;
+        font-size: 13px;
+        color: var(--dr-rad-danger);
+    }
+
+    @media (pointer: coarse) {
+        .dr-radio-group__control::before {
+            content: "";
+            position: absolute;
+            inset: -14px;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .dr-radio-group__control {
+            -webkit-appearance: auto;
+            appearance: auto;
+        }
+
+        .dr-radio-group__control::after {
+            display: none;
+        }
+    }
+    </style>
+{% endif %}
+{% with fld_name=name|default:"" %}
+    {% firstof group_id "id_"|add:fld_name as rad_id %}
+    <fieldset class="dr-radio-group{% if card %} dr-radio-group--card{% endif %}{% if inline %} dr-radio-group--inline{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+              {% if disabled %}disabled{% endif %}
+              {% if error %}aria-describedby="{{ rad_id }}-error"{% endif %}>
+        {% if legend %}<legend class="dr-radio-group__legend">{{ legend }}</legend>{% endif %}
+        <div class="dr-radio-group__options">
+            {% for option in options %}
+                {% comment %}A (value, label) pair has no label key. Read through
+                stringformat so a value of 0 survives and a number is never localised.{% endcomment %}
+                {% if option.label == None %}
+                    {% firstof option.0|stringformat:"s" as opt_value %}
+                    {% firstof option.1 as opt_label %}
+                {% else %}
+                    {% firstof option.value|stringformat:"s" as opt_value %}
+                    {% firstof option.label as opt_label %}
+                {% endif %}
+                <label class="dr-radio-group__option{% if option.disabled %} dr-radio-group__option--disabled{% endif %}">
+                    <input class="dr-radio-group__control"
+                           type="radio"
+                           id="{{ rad_id }}_{{ forloop.counter0 }}"
+                           name="{{ name }}"
+                           value="{{ opt_value }}"
+                           {% if opt_value == value|stringformat:"s" %}checked{% endif %}
+                           {% if required %}required{% endif %}
+                           {% if option.disabled %}disabled{% endif %} />
+                    <span class="dr-radio-group__text">
+                        <span class="dr-radio-group__label">{{ opt_label }}</span>
+                        {% if option.description %}<span class="dr-radio-group__description">{{ option.description }}</span>{% endif %}
+                    </span>
+                </label>
+            {% endfor %}
+        </div>
+        {% if error %}<p class="dr-radio-group__error" id="{{ rad_id }}-error">{{ error }}</p>{% endif %}
+    </fieldset>
+{% endwith %}
+{% endraw %}

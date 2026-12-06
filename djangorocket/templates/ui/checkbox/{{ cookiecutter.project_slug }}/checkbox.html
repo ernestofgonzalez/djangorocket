@@ -1,0 +1,261 @@
+{% raw %}
+{% comment %}
+    Checkbox — a labelled box for a yes/no choice that takes effect when the
+    form is submitted. Use a switch instead when the change applies immediately.
+
+    Usage
+    -----
+        {% include "components/ui/checkbox/checkbox.html" with name="terms" label="Accept terms and conditions" %}
+
+    Props
+    -----
+    name            Required. The form field name. Also seeds the DOM id.
+    label           Required. The text beside the box. Clicking it toggles the
+                    box.
+    description     Optional. A muted line under the label, announced with the
+                    box.
+    checked         Optional. True renders the box ticked. Defaults to False.
+    indeterminate   Optional. True renders the mixed state, for a parent whose
+                    children are partly ticked. Clears on the first click.
+                    Defaults to False.
+    value           Optional. Submitted with the form when the box is ticked.
+                    Defaults to "on".
+    card            Optional. True draws an outlined card around the box and its
+                    text. Defaults to False.
+    error           Optional. An error message under the text. Marks the box
+                    invalid.
+    required        Optional. True sets the required attribute. Defaults to
+                    False.
+    disabled        Optional. True dims it and takes it out of the tab order.
+                    Defaults to False.
+    checkbox_id     Optional. DOM id of the box. Matches Django's form ids by
+                    default. Defaults to "id_<name>".
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the style/script block. Pass it on
+                    every include after the first one on a page. Defaults to
+                    False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-divider, --color-input,
+    --color-primary, --color-primary-contrast, --color-danger, --color-ring,
+    --font-body, --radius-md), each with a fallback baked in, so the component
+    looks right on a page that does not define them and follows the theme on a
+    page that does. Dark fallbacks apply under an ancestor with .dark or
+    data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-checkbox {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-chk-ink: var(--color-text, #0a0a0a);
+        --dr-chk-muted-ink: var(--color-text-muted, #636363);
+        --dr-chk-divider: var(--color-divider, #e5e5e5);
+        --dr-chk-edge: var(--color-input, #d4d4d4);
+        --dr-chk-primary: var(--color-primary, #171717);
+        --dr-chk-on-primary: var(--color-primary-contrast, #fafafa);
+        --dr-chk-danger: var(--color-danger, #c81e1e);
+        --dr-chk-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-chk-font: var(--font-body, "Geist", system-ui, sans-serif);
+        --dr-chk-radius: var(--radius-md, 8px);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-checkbox {
+        --dr-chk-ink: var(--color-text, #fafafa);
+        --dr-chk-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-chk-divider: var(--color-divider, #262626);
+        --dr-chk-edge: var(--color-input, #3a3a3a);
+        --dr-chk-primary: var(--color-primary, #fafafa);
+        --dr-chk-on-primary: var(--color-primary-contrast, #0a0a0a);
+        --dr-chk-danger: var(--color-danger, #f87171);
+        --dr-chk-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-checkbox {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-family: var(--dr-chk-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-chk-ink);
+    }
+
+    .dr-checkbox,
+    .dr-checkbox *,
+    .dr-checkbox *::before,
+    .dr-checkbox *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-checkbox__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .dr-checkbox__label {
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .dr-checkbox__description,
+    .dr-checkbox__error {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .dr-checkbox__description {
+        color: var(--dr-chk-muted-ink);
+    }
+
+    .dr-checkbox__error {
+        color: var(--dr-chk-danger);
+    }
+
+    .dr-checkbox--disabled .dr-checkbox__text {
+        opacity: 0.5;
+    }
+
+    .dr-checkbox--disabled .dr-checkbox__label {
+        cursor: not-allowed;
+    }
+
+    .dr-checkbox__control {
+        -webkit-appearance: none;
+        appearance: none;
+        flex: none;
+        position: relative;
+        display: grid;
+        place-content: center;
+        width: 16px;
+        height: 16px;
+        margin: 2px 0 0;
+        background: transparent;
+        border: 1px solid var(--dr-chk-edge);
+        border-radius: 4px;
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    /* The tick: two borders of a rotated box. */
+    .dr-checkbox__control::after {
+        content: "";
+        width: 9px;
+        height: 5px;
+        border-left: 2px solid var(--dr-chk-on-primary);
+        border-bottom: 2px solid var(--dr-chk-on-primary);
+        transform: translateY(-1px) rotate(-45deg);
+        opacity: 0;
+    }
+
+    .dr-checkbox__control:checked,
+    .dr-checkbox__control:indeterminate {
+        background: var(--dr-chk-primary);
+        border-color: var(--dr-chk-primary);
+    }
+
+    .dr-checkbox__control:checked::after {
+        opacity: 1;
+    }
+
+    .dr-checkbox__control:indeterminate::after {
+        width: 8px;
+        height: 0;
+        border-left: 0;
+        transform: none;
+        opacity: 1;
+    }
+
+    .dr-checkbox__control:focus-visible {
+        border-color: var(--dr-chk-muted-ink);
+        box-shadow: 0 0 0 3px var(--dr-chk-ring);
+    }
+
+    .dr-checkbox__control[aria-invalid="true"] {
+        border-color: var(--dr-chk-danger);
+    }
+
+    .dr-checkbox__control:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dr-checkbox--card {
+        padding: 12px;
+        border: 1px solid var(--dr-chk-divider);
+        border-radius: var(--dr-chk-radius);
+    }
+
+    @media (pointer: coarse) {
+        .dr-checkbox__control::before {
+            content: "";
+            position: absolute;
+            inset: -14px;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .dr-checkbox__control {
+            -webkit-appearance: auto;
+            appearance: auto;
+        }
+
+        .dr-checkbox__control::after {
+            display: none;
+        }
+    }
+    </style>
+{% endif %}
+{% with fld_name=name|default:"" %}
+    {% firstof checkbox_id "id_"|add:fld_name as chk_id %}
+    <div class="dr-checkbox{% if card %} dr-checkbox--card{% endif %}{% if disabled %} dr-checkbox--disabled{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}">
+        <input class="dr-checkbox__control"
+               type="checkbox"
+               id="{{ chk_id }}"
+               {% if name %}name="{{ name }}"{% endif %}
+               value="{{ value|default:"on" }}"
+               {% if checked %}checked{% endif %}
+               {% if indeterminate %}data-dr-checkbox-indeterminate{% endif %}
+               {% if required %}required{% endif %}
+               {% if disabled %}disabled{% endif %}
+               {% if error %}aria-invalid="true"{% endif %}
+               {% if error or description %}aria-describedby="{% if error %}{{ chk_id }}-error{% endif %}{% if error and description %} {% endif %}{% if description %}{{ chk_id }}-description{% endif %}"{% endif %} />
+        <div class="dr-checkbox__text">
+            <label class="dr-checkbox__label" for="{{ chk_id }}">{{ label }}</label>
+            {% if description %}<p class="dr-checkbox__description" id="{{ chk_id }}-description">{{ description }}</p>{% endif %}
+            {% if error %}<p class="dr-checkbox__error" id="{{ chk_id }}-error">{{ error }}</p>{% endif %}
+        </div>
+    </div>
+{% endwith %}
+{% if not omit_assets %}
+    <script>
+    (function () {
+        if (window.__drCheckboxReady) return;
+        window.__drCheckboxReady = true;
+
+        /* "Indeterminate" exists only as a DOM property, so it has to be set from
+           script. The browser clears it on the first click. */
+        function apply() {
+            var boxes = document.querySelectorAll("[data-dr-checkbox-indeterminate]");
+            Array.prototype.forEach.call(boxes, function (box) {
+                box.indeterminate = true;
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", apply);
+        } else {
+            apply();
+        }
+    })();
+    </script>
+{% endif %}
+{% endraw %}

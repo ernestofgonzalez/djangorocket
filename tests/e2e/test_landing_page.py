@@ -18,6 +18,21 @@ pytestmark = pytest.mark.e2e
 LANDING_HEADLINE = "Your project is live."
 TAILWIND_STYLESHEET = "css/dist/styles.css"
 
+# The page is built from the six UI components a project ships with (see
+# test_project_components.py, which renders it without a booted project). One
+# marker per component: its root class, as the real include prints it. A missing
+# template would be a 500 rather than a missing marker, but a page that quietly
+# stopped using a component it ships would only show up here.
+SHOWCASED_COMPONENTS = (
+    'class="dr-alert',
+    'class="dr-badge',
+    'class="dr-btn',
+    'class="dr-card',
+    'class="dr-input',
+    'class="dr-switch',
+)
+COMPONENT_DOCS = "https://djangorocket.com/components.html"
+
 # Fetch the page in-process through Django's test client. ``manage.py shell -c``
 # gets settings, sys.path and the app registry set up exactly as the project
 # does, so this needs no port and no server. The client re-raises view
@@ -116,6 +131,13 @@ def test_landing_page_renders(project_venv):
     assert result.returncode == 0, result.stdout
     assert "STATUS: 200" in result.stdout, result.stdout
     assert LANDING_HEADLINE in result.stdout, result.stdout
+    for marker in SHOWCASED_COMPONENTS:
+        assert marker in result.stdout, marker
+    assert COMPONENT_DOCS in result.stdout, result.stdout
+    # The auth routes the page links to resolved through the project's real
+    # URLconf, namespace included.
+    assert 'href="/login/"' in result.stdout, result.stdout
+    assert 'href="/register/"' in result.stdout, result.stdout
     # The inclusion tag inside {% compress css %} rendered: this is the exact
     # path Python 3.14 broke, and it stays silent in a status-code-only check.
     assert TAILWIND_STYLESHEET in result.stdout, result.stdout
@@ -141,4 +163,6 @@ def test_runserver_serves_landing_page(project_venv):
 
     assert status == 200, "GET / returned {0}:\n\n{1}".format(status, body[:4000])
     assert LANDING_HEADLINE in body, body[:4000]
+    for marker in SHOWCASED_COMPONENTS:
+        assert marker in body, marker
     assert TAILWIND_STYLESHEET in body, body[:4000]

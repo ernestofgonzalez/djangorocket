@@ -1,0 +1,472 @@
+{% raw %}
+{% comment %}
+    Toast — brief feedback that appears in a corner of the screen after an
+    action and goes away on its own. It renders Django's messages framework out
+    of the box. Use an alert for anything the reader has to act on.
+
+    Usage
+    -----
+        {% include "components/ui/toast/toast.html" with messages=messages %}
+
+    Props
+    -----
+    messages        Optional. The toasts to show on load: Django's messages, or
+                    a list of mappings with the keys below. Leave it off to
+                    render an empty region for script-raised toasts.
+    duration        Optional. Milliseconds before a toast leaves on its own. 0
+                    keeps toasts until dismissed. Defaults to 5000.
+    position        Optional. "bottom-right", "bottom-left", "top-right" or
+                    "top-left". On a narrow screen toasts span the width.
+                    Defaults to "bottom-right".
+    region_label    Optional. Accessible name of the region that holds the
+                    toasts. Defaults to "Notifications".
+    dismiss_label   Optional. Accessible name of each toast's close button.
+                    Defaults to "Dismiss".
+    omit_assets     Optional. True skips the style/script block. Pass it on
+                    every include after the first one on a page. Defaults to
+                    False.
+
+    Message keys
+    ------------
+    title           Optional. The message. A Django message's text is used as
+                    the title.
+    description     Optional. A muted second line.
+    variant         Optional. "default", "success" or "error". A Django message
+                    uses its level tag, so messages.success and messages.error
+                    map straight across; info, warning and debug read as
+                    default.
+    action_label    Optional. Label of a link at the end of the toast, e.g.
+                    "Undo". Needs action_href.
+    action_href     Optional. Where the action goes.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-bg, --color-muted,
+    --color-divider, --color-primary, --color-primary-contrast, --color-success,
+    --color-danger, --color-ring, --shadow-lg, --font-body), each with a
+    fallback baked in, so the component looks right on a page that does not
+    define them and follows the theme on a page that does. Dark fallbacks apply
+    under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-toast-region {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-tst-ink: var(--color-text, #0a0a0a);
+        --dr-tst-muted-ink: var(--color-text-muted, #636363);
+        --dr-tst-ground: var(--color-bg, #ffffff);
+        --dr-tst-muted: var(--color-muted, #f5f5f5);
+        --dr-tst-divider: var(--color-divider, #e5e5e5);
+        --dr-tst-primary: var(--color-primary, #171717);
+        --dr-tst-on-primary: var(--color-primary-contrast, #fafafa);
+        --dr-tst-success: var(--color-success, #047857);
+        --dr-tst-danger: var(--color-danger, #c81e1e);
+        --dr-tst-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-tst-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.12));
+        --dr-tst-font: var(--font-body, "Geist", system-ui, sans-serif);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-toast-region {
+        --dr-tst-ink: var(--color-text, #fafafa);
+        --dr-tst-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-tst-ground: var(--color-bg, #0a0a0a);
+        --dr-tst-muted: var(--color-muted, #1c1c1c);
+        --dr-tst-divider: var(--color-divider, #262626);
+        --dr-tst-primary: var(--color-primary, #fafafa);
+        --dr-tst-on-primary: var(--color-primary-contrast, #0a0a0a);
+        --dr-tst-success: var(--color-success, #34d399);
+        --dr-tst-danger: var(--color-danger, #f87171);
+        --dr-tst-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+        --dr-tst-shadow: var(--shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.55));
+    }
+
+    .dr-toast-region {
+        position: fixed;
+        z-index: 70;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 360px;
+        max-width: calc(100vw - 32px);
+        font-family: var(--dr-tst-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-tst-ink);
+        /* The region is a strip down the corner; only the toasts take clicks. */
+        pointer-events: none;
+    }
+
+    .dr-toast-region,
+    .dr-toast-region *,
+    .dr-toast-region *::before,
+    .dr-toast-region *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-toast-region--bottom-right {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .dr-toast-region--bottom-left {
+        left: 16px;
+        bottom: 16px;
+    }
+
+    .dr-toast-region--top-right {
+        right: 16px;
+        top: 16px;
+    }
+
+    .dr-toast-region--top-left {
+        left: 16px;
+        top: 16px;
+    }
+
+    .dr-toast {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px;
+        background: var(--dr-tst-ground);
+        border: 1px solid var(--dr-tst-divider);
+        border-radius: 10px;
+        box-shadow: var(--dr-tst-shadow);
+        pointer-events: auto;
+    }
+
+    .dr-toast__icon {
+        flex: none;
+        width: 16px;
+        height: 16px;
+    }
+
+    .dr-toast--success .dr-toast__icon {
+        color: var(--dr-tst-success);
+    }
+
+    .dr-toast--error {
+        border-color: var(--dr-tst-danger);
+    }
+
+    .dr-toast--error .dr-toast__icon,
+    .dr-toast--error .dr-toast__title {
+        color: var(--dr-tst-danger);
+    }
+
+    .dr-toast__content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .dr-toast__title {
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .dr-toast__description {
+        margin: 0;
+        font-size: 13px;
+        color: var(--dr-tst-muted-ink);
+    }
+
+    .dr-toast__action {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        background: var(--dr-tst-primary);
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--dr-tst-on-primary);
+        text-decoration: none;
+    }
+
+    .dr-toast__dismiss {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 6px;
+        color: var(--dr-tst-muted-ink);
+        cursor: pointer;
+    }
+
+    .dr-toast__action,
+    .dr-toast__dismiss {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-toast__action:focus-visible,
+    .dr-toast__dismiss:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-tst-ring);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .dr-toast__dismiss:hover {
+            background: var(--dr-tst-muted);
+        }
+    }
+
+    @media (pointer: coarse) {
+        .dr-toast__action,
+        .dr-toast__dismiss {
+            min-height: 44px;
+            min-width: 44px;
+            justify-content: center;
+        }
+    }
+
+    /* Narrow screens: the stack spans the width, clear of the screen edges. */
+    @media (max-width: 479px) {
+        .dr-toast-region {
+            left: 16px;
+            right: 16px;
+            width: auto;
+        }
+    }
+    </style>
+{% endif %}
+<div class="dr-toast-region dr-toast-region--{{ position|default:"bottom-right" }}"
+     role="region"
+     aria-label="{{ region_label|default:"Notifications" }}"
+     data-dr-toast-region
+     data-dr-toast-duration="{{ duration|stringformat:"d" }}"
+     data-dr-toast-dismiss-label="{{ dismiss_label|default:"Dismiss" }}">
+    {% for item in messages %}
+        {% comment %}A Django message brings its level tag; a mapping brings a variant.
+        Anything that is not success or error reads as the default toast.{% endcomment %}
+        {% firstof item.variant item.level_tag "default" as tst_tag %}
+        {% with tst_variant=tst_tag|cut:"destructive"|default:"error" %}
+            <div class="dr-toast dr-toast--{% if tst_variant == "success" or tst_variant == "error" %}{{ tst_variant }}{% else %}default{% endif %}"
+                 role="{% if tst_variant == "error" %}alert{% else %}status{% endif %}"
+                 data-dr-toast
+                 {% if tst_variant == "error" or item.action_href %}data-dr-toast-sticky{% endif %}>
+                {% if tst_variant == "success" %}
+                    <svg class="dr-toast__icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                    </svg>
+                {% elif tst_variant == "error" %}
+                    <svg class="dr-toast__icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7.5v5" />
+                        <path d="M12 16v.5" />
+                    </svg>
+                {% endif %}
+                <div class="dr-toast__content">
+                    <p class="dr-toast__title">{% firstof item.title item.message item %}</p>
+                    {% if item.description %}<p class="dr-toast__description">{{ item.description }}</p>{% endif %}
+                </div>
+                {% if item.action_label and item.action_href %}
+                    <a class="dr-toast__action" href="{{ item.action_href }}">{{ item.action_label }}</a>
+                {% endif %}
+                <button type="button"
+                        class="dr-toast__dismiss"
+                        data-dr-toast-dismiss
+                        aria-label="{{ dismiss_label|default:"Dismiss" }}">
+                    <svg width="14"
+                         height="14"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+                        <path d="M6 6l12 12" />
+                        <path d="M18 6 6 18" />
+                    </svg>
+                </button>
+            </div>
+        {% endwith %}
+    {% endfor %}
+</div>
+{% if not omit_assets %}
+    <script>
+    (function () {
+        if (window.__drToastReady) return;
+        window.__drToastReady = true;
+
+        var REGION = "[data-dr-toast-region]";
+        var DEFAULT_DURATION = 5000;
+        var ICONS = {
+            success:
+                '<svg class="dr-toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg>',
+            error:
+                '<svg class="dr-toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                'stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+                '<circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5"></path><path d="M12 16v.5"></path></svg>'
+        };
+        var CLOSE =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+            'stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+            '<path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>';
+
+        function region() {
+            var found = document.querySelector(REGION);
+            if (found) return found;
+            /* show() was called on a page that never rendered the include's region
+               (the assets came from elsewhere): make one with the defaults. */
+            found = document.createElement("div");
+            found.className = "dr-toast-region dr-toast-region--bottom-right";
+            found.setAttribute("role", "region");
+            found.setAttribute("aria-label", "Notifications");
+            found.setAttribute("data-dr-toast-region", "");
+            document.body.appendChild(found);
+            return found;
+        }
+
+        function regionDuration(host) {
+            var raw = host.getAttribute("data-dr-toast-duration");
+            var parsed = parseInt(raw, 10);
+            return isNaN(parsed) ? DEFAULT_DURATION : parsed;
+        }
+
+        function remove(toast) {
+            if (toast.__drToastTimer) window.clearTimeout(toast.__drToastTimer);
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }
+
+        /* Each toast keeps its own clock; pausing the stack stops them all. */
+        function schedule(toast, duration) {
+            if (!duration || toast.hasAttribute("data-dr-toast-sticky")) return;
+            toast.__drToastDuration = duration;
+            toast.__drToastTimer = window.setTimeout(function () {
+                remove(toast);
+            }, duration);
+        }
+
+        function pause(host) {
+            Array.prototype.forEach.call(host.querySelectorAll("[data-dr-toast]"), function (toast) {
+                if (toast.__drToastTimer) {
+                    window.clearTimeout(toast.__drToastTimer);
+                    toast.__drToastTimer = null;
+                }
+            });
+        }
+
+        function resume(host) {
+            Array.prototype.forEach.call(host.querySelectorAll("[data-dr-toast]"), function (toast) {
+                if (toast.__drToastDuration && !toast.__drToastTimer) {
+                    schedule(toast, toast.__drToastDuration);
+                }
+            });
+        }
+
+        function watch(host) {
+            if (host.__drToastWatched) return;
+            host.__drToastWatched = true;
+            host.addEventListener("mouseenter", function () { pause(host); });
+            host.addEventListener("mouseleave", function () {
+                if (!host.contains(document.activeElement)) resume(host);
+            });
+            host.addEventListener("focusin", function () { pause(host); });
+            host.addEventListener("focusout", function (event) {
+                if (!host.contains(event.relatedTarget)) resume(host);
+            });
+        }
+
+        function show(options) {
+            options = options || {};
+            var host = region();
+            watch(host);
+
+            var variant = options.variant === "destructive" ? "error" : options.variant;
+            if (variant !== "success" && variant !== "error") variant = "default";
+
+            var toast = document.createElement("div");
+            toast.className = "dr-toast dr-toast--" + variant;
+            toast.setAttribute("role", variant === "error" ? "alert" : "status");
+            toast.setAttribute("data-dr-toast", "");
+            if (variant === "error") toast.setAttribute("data-dr-toast-sticky", "");
+            if (ICONS[variant]) toast.insertAdjacentHTML("beforeend", ICONS[variant]);
+
+            var content = document.createElement("div");
+            content.className = "dr-toast__content";
+            var title = document.createElement("p");
+            title.className = "dr-toast__title";
+            title.textContent = options.title || "";
+            content.appendChild(title);
+            if (options.description) {
+                var description = document.createElement("p");
+                description.className = "dr-toast__description";
+                description.textContent = options.description;
+                content.appendChild(description);
+            }
+            toast.appendChild(content);
+
+            var dismiss = document.createElement("button");
+            dismiss.type = "button";
+            dismiss.className = "dr-toast__dismiss";
+            dismiss.setAttribute("data-dr-toast-dismiss", "");
+            dismiss.setAttribute(
+                "aria-label",
+                host.getAttribute("data-dr-toast-dismiss-label") || "Dismiss"
+            );
+            dismiss.innerHTML = CLOSE;
+            toast.appendChild(dismiss);
+
+            host.appendChild(toast);
+            schedule(toast, options.duration === undefined ? regionDuration(host) : options.duration);
+            return toast;
+        }
+
+        document.addEventListener("click", function (event) {
+            var button = event.target && event.target.closest
+                ? event.target.closest("[data-dr-toast-dismiss]")
+                : null;
+            var toast = button ? button.closest("[data-dr-toast]") : null;
+            if (toast) remove(toast);
+        });
+
+        function start() {
+            Array.prototype.forEach.call(document.querySelectorAll(REGION), function (host) {
+                watch(host);
+                var duration = regionDuration(host);
+                Array.prototype.forEach.call(host.querySelectorAll("[data-dr-toast]"), function (toast) {
+                    schedule(toast, duration);
+                });
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", start);
+        } else {
+            start();
+        }
+
+        window.drToast = { show: show, dismiss: remove };
+    })();
+    </script>
+{% endif %}
+{% endraw %}

@@ -1,0 +1,313 @@
+{% raw %}
+{% comment %}
+    Tabs — a row of labels that switches between views of the same subject. It
+    works two ways: as in-page tabs that swap panels, or as navigation between
+    pages that share a header, such as the settings pages.
+
+    Usage
+    -----
+        {% include "components/ui/tabs/tabs.html" with tabs=settings_tabs active="account" %}
+
+    Props
+    -----
+    tabs            Required. The tabs, in order. See the tab keys below.
+    active          Optional. The id of the selected tab. Defaults to the first
+                    tab.
+    variant         Optional. "segmented" (a filled track with a raised active
+                    tab) or "underline" (a rule with the active tab marked on
+                    it). Defaults to "segmented".
+    nav             Optional. True renders links between pages instead of
+                    in-page panels. Defaults to False.
+    label           Optional. Accessible name of the tab list. Give one when the
+                    page has more than one.
+    tabs_id         Optional. Prefix for generated DOM ids. Set it when a page
+                    has more than one set of tabs. Defaults to "tabs".
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the style/script block. Pass it on
+                    every include after the first one on a page. Defaults to
+                    False.
+
+    Tab keys
+    --------
+    id              Required. A short string, unique in the set. Matched against
+                    active and used in DOM ids.
+    label           Required. The tab's text. One or two words.
+    body            Optional. The panel's content, for in-page tabs. Mark it
+                    safe to pass markup.
+    href            Optional. The page the tab links to, with nav=True.
+    disabled        Optional. True dims the tab and takes it out of the
+                    arrow-key ring.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-bg, --color-muted,
+    --color-divider, --color-input, --color-ring, --font-body), each with a
+    fallback baked in, so the component looks right on a page that does not
+    define them and follows the theme on a page that does. Dark fallbacks apply
+    under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-tabs {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-tab-ink: var(--color-text, #0a0a0a);
+        --dr-tab-muted-ink: var(--color-text-muted, #636363);
+        --dr-tab-ground: var(--color-bg, #ffffff);
+        --dr-tab-muted: var(--color-muted, #f5f5f5);
+        --dr-tab-divider: var(--color-divider, #e5e5e5);
+        --dr-tab-edge: var(--color-input, #d4d4d4);
+        --dr-tab-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-tab-font: var(--font-body, "Geist", system-ui, sans-serif);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-tabs {
+        --dr-tab-ink: var(--color-text, #fafafa);
+        --dr-tab-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-tab-ground: var(--color-bg, #0a0a0a);
+        --dr-tab-muted: var(--color-muted, #1c1c1c);
+        --dr-tab-divider: var(--color-divider, #262626);
+        --dr-tab-edge: var(--color-input, #3a3a3a);
+        --dr-tab-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-family: var(--dr-tab-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-tab-ink);
+    }
+
+    .dr-tabs,
+    .dr-tabs *,
+    .dr-tabs *::before,
+    .dr-tabs *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-tabs__list {
+        display: flex;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .dr-tabs__tab {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        background: transparent;
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: 500;
+        color: var(--dr-tab-muted-ink);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+    }
+
+    .dr-tabs__tab[aria-selected="true"],
+    .dr-tabs__tab[aria-current="page"] {
+        color: var(--dr-tab-ink);
+    }
+
+    .dr-tabs__tab:disabled,
+    .dr-tabs__tab[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dr-tabs__tab:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-tab-ring);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .dr-tabs__tab:hover:not(:disabled):not([aria-disabled="true"]) {
+            color: var(--dr-tab-ink);
+        }
+    }
+
+    /* — segmented — a filled track, the active tab raised on it — */
+
+    .dr-tabs--segmented .dr-tabs__list {
+        align-self: flex-start;
+        gap: 2px;
+        padding: 3px;
+        background: var(--dr-tab-muted);
+        border-radius: 10px;
+    }
+
+    .dr-tabs--segmented .dr-tabs__tab {
+        min-height: 30px;
+        padding: 0 12px;
+        border-radius: 8px;
+    }
+
+    .dr-tabs--segmented .dr-tabs__tab[aria-selected="true"],
+    .dr-tabs--segmented .dr-tabs__tab[aria-current="page"] {
+        background: var(--dr-tab-ground);
+        border-color: var(--dr-tab-edge);
+    }
+
+    /* — underline — a rule, the active tab marked on it — */
+
+    .dr-tabs--underline .dr-tabs__list {
+        gap: 20px;
+        border-bottom: 1px solid var(--dr-tab-divider);
+    }
+
+    .dr-tabs--underline .dr-tabs__tab {
+        min-height: 36px;
+        padding: 0;
+        border-width: 0 0 2px;
+    }
+
+    .dr-tabs--underline .dr-tabs__tab[aria-selected="true"],
+    .dr-tabs--underline .dr-tabs__tab[aria-current="page"] {
+        border-bottom-color: var(--dr-tab-ink);
+    }
+
+    .dr-tabs__panel {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .dr-tabs__panel[hidden] {
+        display: none;
+    }
+
+    .dr-tabs__panel:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-tab-ring);
+    }
+
+    @media (pointer: coarse) {
+        .dr-tabs--segmented .dr-tabs__tab,
+        .dr-tabs--underline .dr-tabs__tab {
+            min-height: 44px;
+        }
+    }
+    </style>
+{% endif %}
+{% firstof active tabs.0.id as tab_active %}
+{% with tab_root=tabs_id|default:"tabs" %}
+    <div class="dr-tabs dr-tabs--{{ variant|default:"segmented" }}{% if extra_classes %} {{ extra_classes }}{% endif %}"
+         {% if not nav %}data-dr-tabs{% endif %}>
+        {% if nav %}
+            <nav class="dr-tabs__list"{% if label %} aria-label="{{ label }}"{% endif %}>
+                {% for tab in tabs %}
+                    {% if tab.disabled %}
+                        <span class="dr-tabs__tab" aria-disabled="true">{{ tab.label }}</span>
+                    {% else %}
+                        <a class="dr-tabs__tab"
+                           href="{{ tab.href }}"
+                           {% if tab.id == tab_active %}aria-current="page"{% endif %}>{{ tab.label }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+        {% else %}
+            <div class="dr-tabs__list" role="tablist"{% if label %} aria-label="{{ label }}"{% endif %}>
+                {% for tab in tabs %}
+                    <button type="button"
+                            class="dr-tabs__tab"
+                            role="tab"
+                            id="{{ tab_root }}-tab-{{ tab.id }}"
+                            aria-controls="{{ tab_root }}-panel-{{ tab.id }}"
+                            aria-selected="{% if tab.id == tab_active %}true{% else %}false{% endif %}"
+                            tabindex="{% if tab.id == tab_active %}0{% else %}-1{% endif %}"
+                            {% if tab.disabled %}disabled{% endif %}
+                            data-dr-tabs-tab>{{ tab.label }}</button>
+                {% endfor %}
+            </div>
+            {% for tab in tabs %}
+                <div class="dr-tabs__panel"
+                     role="tabpanel"
+                     id="{{ tab_root }}-panel-{{ tab.id }}"
+                     aria-labelledby="{{ tab_root }}-tab-{{ tab.id }}"
+                     tabindex="0"
+                     data-dr-tabs-panel
+                     {% if tab.id != tab_active %}hidden{% endif %}>{{ tab.body }}</div>
+            {% endfor %}
+        {% endif %}
+    </div>
+{% endwith %}
+{% if not omit_assets %}
+    <script>
+    (function () {
+        if (window.__drTabsReady) return;
+        window.__drTabsReady = true;
+
+        var ROOT = "[data-dr-tabs]";
+        var TAB = "[data-dr-tabs-tab]";
+
+        function closest(node, selector) {
+            return node && node.closest ? node.closest(selector) : null;
+        }
+
+        function tabsIn(root) {
+            return Array.prototype.slice.call(root.querySelectorAll(TAB)).filter(function (tab) {
+                /* A set of tabs nested in a panel belongs to its own root. */
+                return closest(tab, ROOT) === root;
+            });
+        }
+
+        /* No transitions: the panels swap in one frame. */
+        function select(root, tab) {
+            tabsIn(root).forEach(function (other) {
+                var selected = other === tab;
+                other.setAttribute("aria-selected", selected ? "true" : "false");
+                other.setAttribute("tabindex", selected ? "0" : "-1");
+                var panel = document.getElementById(other.getAttribute("aria-controls"));
+                if (!panel) return;
+                if (selected) panel.removeAttribute("hidden");
+                else panel.setAttribute("hidden", "");
+            });
+        }
+
+        document.addEventListener("click", function (event) {
+            var tab = closest(event.target, TAB);
+            if (!tab || tab.disabled) return;
+            var root = closest(tab, ROOT);
+            if (root) select(root, tab);
+        });
+
+        /* Arrow keys move along the list and select as they go, wrapping at the
+           ends; Home and End jump to first and last. Disabled tabs are skipped. */
+        document.addEventListener("keydown", function (event) {
+            var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+            if (keys.indexOf(event.key) === -1) return;
+            var tab = closest(event.target, TAB);
+            if (!tab) return;
+            var root = closest(tab, ROOT);
+            if (!root) return;
+
+            var enabled = tabsIn(root).filter(function (candidate) {
+                return !candidate.disabled;
+            });
+            var length = enabled.length;
+            if (!length) return;
+
+            var rtl = window.getComputedStyle(root).direction === "rtl";
+            var forward = rtl ? "ArrowLeft" : "ArrowRight";
+            var index = enabled.indexOf(tab);
+            var next =
+                event.key === "Home" ? 0 :
+                event.key === "End" ? length - 1 :
+                event.key === forward ? (index + 1) % length :
+                (index - 1 + length) % length;
+
+            event.preventDefault();
+            select(root, enabled[next]);
+            enabled[next].focus();
+        });
+    })();
+    </script>
+{% endif %}
+{% endraw %}

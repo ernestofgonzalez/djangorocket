@@ -1,0 +1,223 @@
+{% raw %}
+{% comment %}
+    Switch — an on/off control for a setting that applies as soon as it is
+    flipped. Use a checkbox instead when the choice only takes effect on submit.
+
+    Usage
+    -----
+        {% include "components/ui/switch/switch.html" with name="security_alerts" label="Security alerts" description="Email me about new sign-ins." checked=True %}
+
+    Props
+    -----
+    name            Required. The form field name. Also seeds the DOM id.
+    label           Required. Names the setting. Clicking it flips the switch.
+    description     Optional. A muted line under the label, announced with the
+                    switch.
+    checked         Optional. True renders the switch on. Defaults to False.
+    trailing        Optional. True puts the switch at the end of the row with
+                    the text on the left — the settings-list layout. Defaults to
+                    False.
+    value           Optional. Submitted with the form when the switch is on.
+                    Defaults to "on".
+    error           Optional. An error message under the text.
+    disabled        Optional. True dims it and takes it out of the tab order.
+                    Defaults to False.
+    switch_id       Optional. DOM id of the switch. Matches Django's form ids by
+                    default. Defaults to "id_<name>".
+    extra_classes   Optional. Appended to the wrapper's class list, as a layout
+                    hook.
+    omit_assets     Optional. True skips the style block. Pass it on every
+                    include after the first one on a page. Defaults to False.
+
+    Theming
+    -------
+    Colors, type and corners come from the design-system custom properties
+    (--color-text, --color-text-muted, --color-input, --color-primary,
+    --color-primary-contrast, --color-danger, --color-ring, --font-body), each
+    with a fallback baked in, so the component looks right on a page that does
+    not define them and follows the theme on a page that does. Dark fallbacks
+    apply under an ancestor with .dark or data-theme="dark".
+{% endcomment %}
+{% if not omit_assets %}
+    <style>
+    .dr-switch {
+        /* Palette — follows the host theme when it defines these, falls back to
+           the neutral tokens the kit was designed against. */
+        --dr-swt-ink: var(--color-text, #0a0a0a);
+        --dr-swt-muted-ink: var(--color-text-muted, #636363);
+        --dr-swt-edge: var(--color-input, #d4d4d4);
+        --dr-swt-primary: var(--color-primary, #171717);
+        --dr-swt-on-primary: var(--color-primary-contrast, #fafafa);
+        --dr-swt-danger: var(--color-danger, #c81e1e);
+        --dr-swt-ring: var(--color-ring, rgba(10, 10, 10, 0.14));
+        --dr-swt-font: var(--font-body, "Geist", system-ui, sans-serif);
+    }
+
+    /* Dark fallbacks, for a page that puts .dark or data-theme="dark" on an
+       ancestor and defines none of the properties itself. */
+    :where(.dark, [data-theme="dark"]) .dr-switch {
+        --dr-swt-ink: var(--color-text, #fafafa);
+        --dr-swt-muted-ink: var(--color-text-muted, #a1a1a1);
+        --dr-swt-edge: var(--color-input, #3a3a3a);
+        --dr-swt-primary: var(--color-primary, #fafafa);
+        --dr-swt-on-primary: var(--color-primary-contrast, #0a0a0a);
+        --dr-swt-danger: var(--color-danger, #f87171);
+        --dr-swt-ring: var(--color-ring, rgba(250, 250, 250, 0.2));
+    }
+
+    .dr-switch {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-family: var(--dr-swt-font);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--dr-swt-ink);
+    }
+
+    .dr-switch,
+    .dr-switch *,
+    .dr-switch *::before,
+    .dr-switch *::after {
+        box-sizing: border-box;
+    }
+
+    .dr-switch__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .dr-switch__label {
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .dr-switch__description,
+    .dr-switch__error {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .dr-switch__description {
+        color: var(--dr-swt-muted-ink);
+    }
+
+    .dr-switch__error {
+        color: var(--dr-swt-danger);
+    }
+
+    .dr-switch--disabled .dr-switch__text {
+        opacity: 0.5;
+    }
+
+    .dr-switch--disabled .dr-switch__label {
+        cursor: not-allowed;
+    }
+
+    .dr-switch--trailing {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .dr-switch__control {
+        -webkit-appearance: none;
+        appearance: none;
+        flex: none;
+        position: relative;
+        width: 32px;
+        height: 18px;
+        margin: 1px 0 0;
+        padding: 1px;
+        background: var(--dr-swt-edge);
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        transition: background-color 120ms ease;
+    }
+
+    .dr-switch__control::after {
+        content: "";
+        display: block;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: var(--dr-swt-ink);
+        transition: transform 120ms ease;
+    }
+
+    .dr-switch__control:checked {
+        background: var(--dr-swt-primary);
+    }
+
+    .dr-switch__control:checked::after {
+        background: var(--dr-swt-on-primary);
+        transform: translateX(14px);
+    }
+
+    [dir="rtl"] .dr-switch__control:checked::after {
+        transform: translateX(-14px);
+    }
+
+    .dr-switch__control:focus-visible {
+        box-shadow: 0 0 0 3px var(--dr-swt-ring);
+    }
+
+    .dr-switch__control:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dr-switch__control,
+        .dr-switch__control::after {
+            transition: none;
+        }
+    }
+
+    @media (pointer: coarse) {
+        .dr-switch__control::before {
+            content: "";
+            position: absolute;
+            inset: -13px -6px;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .dr-switch__control {
+            -webkit-appearance: auto;
+            appearance: auto;
+            width: 16px;
+            height: 16px;
+        }
+
+        .dr-switch__control::after {
+            display: none;
+        }
+    }
+    </style>
+{% endif %}
+{% with fld_name=name|default:"" %}
+    {% firstof switch_id "id_"|add:fld_name as swt_id %}
+    <div class="dr-switch{% if trailing %} dr-switch--trailing{% endif %}{% if disabled %} dr-switch--disabled{% endif %}{% if extra_classes %} {{ extra_classes }}{% endif %}">
+        <input class="dr-switch__control"
+               type="checkbox"
+               role="switch"
+               id="{{ swt_id }}"
+               {% if name %}name="{{ name }}"{% endif %}
+               value="{{ value|default:"on" }}"
+               {% if checked %}checked{% endif %}
+               {% if disabled %}disabled{% endif %}
+               {% if error or description %}aria-describedby="{% if error %}{{ swt_id }}-error{% endif %}{% if error and description %} {% endif %}{% if description %}{{ swt_id }}-description{% endif %}"{% endif %} />
+        <div class="dr-switch__text">
+            <label class="dr-switch__label" for="{{ swt_id }}">{{ label }}</label>
+            {% if description %}<p class="dr-switch__description" id="{{ swt_id }}-description">{{ description }}</p>{% endif %}
+            {% if error %}<p class="dr-switch__error" id="{{ swt_id }}-error">{{ error }}</p>{% endif %}
+        </div>
+    </div>
+{% endwith %}
+{% endraw %}
