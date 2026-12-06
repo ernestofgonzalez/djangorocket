@@ -2,6 +2,7 @@ from http import HTTPStatus
 
 from django.test import TestCase
 from django.urls import include, path, reverse
+
 from {{cookiecutter.project_slug}}.auth.factories import UserFactory
 
 
@@ -57,9 +58,7 @@ class LoginViewTests(TestCase):
         response = self.client.post(url, data=data, follow=True)
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
-        self.assertContains(
-            response, "You need to enter your password.", html=True
-        )
+        self.assertContains(response, "You need to enter your password.", html=True)
 
     def test_post_success_authenticates_request_user(self):
         user = UserFactory(email="john@example.com")

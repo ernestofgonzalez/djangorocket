@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.utils.functional import cached_property
 from phonenumber_field.modelfields import PhoneNumberField
+
 from {{cookiecutter.project_slug}}.utils import default_uuid
 
 
@@ -14,9 +15,9 @@ class UserManager(BaseUserManager):
 
     def create_user(self, email, password=None, name=None, **extra_fields):
         if not email:
-            raise ValueError('Enter an email address')
+            raise ValueError("Enter an email address")
         if not name:
-            raise ValueError('Enter a name')
+            raise ValueError("Enter a name")
         email = self.normalize_email(email)
         user = self.model(email=email, name=name, **extra_fields)
         user.set_password(password)
@@ -49,7 +50,9 @@ class User(AbstractUser):
     email = models.EmailField(max_length=255, unique=True, null=False, blank=False)
 
     google_id = models.CharField(
-        null=True, blank=False, max_length=255,
+        null=True,
+        blank=False,
+        max_length=255,
     )
 
     objects = UserManager()

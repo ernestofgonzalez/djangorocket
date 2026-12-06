@@ -2,6 +2,7 @@ from http import HTTPStatus
 
 from django.test import TestCase
 from django.urls import include, path, reverse
+
 from {{cookiecutter.project_slug}}.auth.factories import UserFactory
 
 

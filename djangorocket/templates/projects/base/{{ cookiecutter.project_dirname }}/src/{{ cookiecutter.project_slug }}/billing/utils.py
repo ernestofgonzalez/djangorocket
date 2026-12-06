@@ -1,5 +1,6 @@
 import stripe
 from django.conf import settings
+
 from {{cookiecutter.project_slug}}.model_loaders import get_stripe_customer_model
 
 

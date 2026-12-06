@@ -1,4 +1,5 @@
 import serpy
+
 from {{cookiecutter.project_slug}}.serializers import Serializer
 
 
@@ -19,7 +20,7 @@ class SearchHitSerializer(Serializer):
         serialized_data = {
             "id": instance["uuid"],
             "type": instance["type"],
-            **serializer_class(instance).data
+            **serializer_class(instance).data,
         }
 
         return serialized_data
