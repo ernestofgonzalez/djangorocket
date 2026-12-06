@@ -1,0 +1,12 @@
+# Black reads its configuration from this file and nowhere else, which is the
+# only reason the file exists: the package itself is still described by setup.py
+# and MANIFEST.in, and nothing here changes how it is built.
+#
+# djangorocket/templates holds Cookiecutter sources, not Python. A line such as
+# `from {{cookiecutter.project_slug}}.utils import default_uuid` cannot be parsed
+# until a project is baked from it, so Black can neither format nor check those
+# files; what they produce is linted as a real project by the generated project's
+# own `make lint` and exercised by the end-to-end suite here. flake8 and isort
+# leave the same directory alone through .flake8 and .isort.cfg.
+[tool.black]
+extend-exclude = '/djangorocket/templates/'

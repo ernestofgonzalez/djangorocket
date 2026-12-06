@@ -1,5 +1,4 @@
-"""Prove the landing page actually renders.
-"""
+"""Prove the landing page actually renders."""
 
 import contextlib
 import socket
