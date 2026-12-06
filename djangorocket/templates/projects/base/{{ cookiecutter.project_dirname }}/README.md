@@ -47,6 +47,7 @@ configure a deployment.
 | Authentication | Custom user model in `{{ cookiecutter.project_slug }}.auth`, with login, registration, and account, email and security settings pages |
 | Billing | Stripe subscription checkout, cancel and reactivate flows, a webhook endpoint and a billing settings page, in `{{ cookiecutter.project_slug }}.billing` |
 | Frontend | Server-rendered Django templates styled with [Tailwind CSS](https://tailwindcss.com/) through `django-tailwind`, served by `whitenoise` |
+| UI components | Six components of the DjangoRocket UI kit in `src/templates/components/ui/`: `alert`, `badge`, `button`, `card`, `input` and `switch`. The landing page is built from them |
 | API | `djangorestframework` with token and API-key authentication, mounted under `/api/` |
 | Search | An OpenSearch-backed search endpoint via `django-opensearch-dsl`, in `{{ cookiecutter.project_slug }}.search` |
 | Background work | `celery` with a Redis broker, plus `django-celery-beat` for scheduled tasks |
@@ -77,7 +78,9 @@ them, so fill in only what you need:
 │   │   └── urls.py          # URL roots for the project
 │   ├── static/              # project-wide static assets
 │   ├── tailwind_theme/      # Tailwind theme app and compiled CSS
-│   ├── templates/           # base layout and shared components
+│   ├── templates/           # base layout, pages and shared components
+│   │   ├── components/ui/   # UI kit components, one folder each
+│   │   └── pages/index.html # the landing page
 │   └── manage.py
 ├── docker-compose.yml       # Postgres and Redis for local development
 └── Makefile                 # the commands below
@@ -100,6 +103,31 @@ them, so fill in only what you need:
 
 Every target reuses the `.venv` that `make bootstrap` created, so there is no virtualenv to
 activate by hand.
+
+## UI components
+
+The landing page at `/` is built from six components of the DjangoRocket UI kit. Each is
+a single template under `src/templates/components/ui/`, used with an include:
+
+```django
+{% raw %}{% include "components/ui/button/button.html" with label="Create project" %}{% endraw %}
+```
+
+Every component lists its props in a comment at the top of its file. Fourteen more are
+one command away, run from the project root:
+
+```bash
+djangorocket add dialog table toast
+```
+
+A component is yours once it is in the project: retheme the whole kit by setting its
+CSS custom properties (`--color-primary`, `--radius-md`, `--font-body`, ...) on `:root`,
+or edit a component's file directly. `add` never overwrites a component that is already
+installed; delete its folder first to get the stock version back.
+
+The [UI components guide](https://djangorocket.com/components.html) lists every
+component and property. The landing page itself is `src/templates/pages/index.html` —
+replace it with your own when you are ready.
 
 ## Working on the styles
 

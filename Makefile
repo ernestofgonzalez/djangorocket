@@ -9,7 +9,7 @@ include .env
 export
 endif
 
-.PHONY: docs test test-e2e playground playground-link linkcli ziptemplates linttemplates formattemplates
+.PHONY: docs test test-e2e playground playground-link linkcli ziptemplates synccomponents linttemplates formattemplates
 
 # The Django templates shipped by the base project template. Quoted everywhere
 # it is used: the directory name contains both spaces and braces.
@@ -44,6 +44,7 @@ help:
 	@echo "linttemplates - lint the Django HTML code"
 	@echo "formattemplates - format the Django HTML code"
 	@echo "ziptemplates - rebuild the template zips \`djangorocket add\` renders"
+	@echo "synccomponents - refresh the UI components a new project ships with from the kit"
 	@echo "playground - scaffold a throwaway project in \$$PLAYGROUND_BASE_DIR, with this checkout linked into its venv"
 	@echo "playground-link - link this checkout into an existing playground (PROJECT=<project dir>)"
 	@echo "linkcli - point the \`djangorocket\` command on PATH at this checkout"
@@ -101,6 +102,14 @@ linkcli:
 ziptemplates:
 	@echo "${LIGHT_CYAN}Zipping templates...${NO_COLOR}"
 	$(PYTHON) tools/zip_templates.py
+
+# Refresh the copies of the UI components that the base project template ships
+# (src/templates/components/ui/), which its landing page includes. The kit under
+# djangorocket/templates/ui/ is the only place a component is edited; run this
+# after changing one of the shipped ones, or `make test` fails on the stale copy.
+synccomponents:
+	@echo "${LIGHT_CYAN}Syncing the components a new project ships with...${NO_COLOR}"
+	$(PYTHON) tools/sync_project_components.py
 
 # Lint python code
 lint:

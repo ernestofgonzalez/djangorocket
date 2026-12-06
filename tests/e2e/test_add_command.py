@@ -107,14 +107,19 @@ def test_add_writes_into_components_ui_of_the_templates_dir(baked_project, ui_zi
     mixed the UI kit in with the project's own templates and gave components an
     include path (``accordion/accordion.html``) that read like a project
     template.
+
+    ``dialog`` rather than ``button``: a baked project already ships ``button``
+    for its landing page (see ``test_project_components.py``), and ``add``
+    refuses a component that is already installed.
     """
-    result = _run_add("button", cwd=baked_project)
+    result = _run_add("dialog", cwd=baked_project)
     templates_dir = baked_project / "src" / "templates"
 
-    rendered = templates_dir / COMPONENTS_SUBDIR / "button" / "button.html"
+    assert result.returncode == 0, result.stdout
+    rendered = templates_dir / COMPONENTS_SUBDIR / "dialog" / "dialog.html"
     assert rendered.is_file(), result.stdout
     # Not at the templates root, where it used to go.
-    assert not (templates_dir / "button").exists(), result.stdout
+    assert not (templates_dir / "dialog").exists(), result.stdout
     # The project's own templates, components/ included, are left alone.
     assert (templates_dir / "components" / "header.html").is_file()
     assert (templates_dir / "base.html").is_file()
@@ -122,7 +127,32 @@ def test_add_writes_into_components_ui_of_the_templates_dir(baked_project, ui_zi
     # The usage example the component carries must name the path it is actually
     # includable at, or the first thing a user copies out of it is broken.
     text = rendered.read_text(encoding="utf-8")
-    assert '{% include "components/ui/button/button.html"' in text
+    assert '{% include "components/ui/dialog/dialog.html"' in text
+
+
+def test_add_refuses_a_component_that_is_already_installed(tmp_path, ui_zips):
+    """A second ``add`` of the same component changes nothing and says why.
+
+    An installed component is the project's own file -- it may have been edited
+    -- so ``add`` must not overwrite it. It used to fall through to
+    cookiecutter's refusal, which printed ``Error: Error: "<path>" directory
+    already exists``: no component name, and no way out. A generated project
+    ships six components pre-installed, so this is now an easy message to meet.
+    """
+    first = _run_add("button", "--templates-dir", str(tmp_path), cwd=tmp_path)
+    assert first.returncode == 0, first.stdout
+
+    rendered = tmp_path / COMPONENTS_SUBDIR / "button" / "button.html"
+    rendered.write_text("edited by the project", encoding="utf-8")
+
+    second = _run_add("button", "--templates-dir", str(tmp_path), cwd=tmp_path)
+
+    assert second.returncode != 0, second.stdout
+    assert "'button' is already installed" in second.stdout, second.stdout
+    assert "Delete that directory" in second.stdout, second.stdout
+    assert "Error: Error:" not in second.stdout, second.stdout
+    # The project's edit survived.
+    assert rendered.read_text(encoding="utf-8") == "edited by the project"
 
 
 def test_rendered_component_includes_at_its_documented_path(tmp_path, ui_zips):
