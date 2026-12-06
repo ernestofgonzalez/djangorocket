@@ -199,3 +199,19 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+--------------------------------------------------------------------------------
+
+THIRD-PARTY CODE
+
+This repository vendors third-party code under its own license:
+
+  .github/skills/marketing/seo/
+      Thirty-nine SEO skills for Claude Code, a modified copy of
+      https://github.com/RomeoSEO/seo-skills (upstream commit e2fed0c,
+      2026-11-11), with the vendor's branding removed. Licensed under the
+      MIT License; see
+      .github/skills/marketing/seo/LICENSE for the terms and the copyright
+      holder. Not distributed as part of the djrocket package.
+
+Everything else in this repository is under the Apache License 2.0 above.

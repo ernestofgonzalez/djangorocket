@@ -1,0 +1,5 @@
+# Raw exports and credentials for the SEO skills. Nothing here is committed:
+# Search Console CSVs are re-exportable, Semrush exports are licensed data,
+# and the service-account key is a secret.
+*
+!.gitignore

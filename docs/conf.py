@@ -17,7 +17,18 @@ release = "1.0.0a2"
 extensions = ["sphinx_copybutton", "sphinx_issues"]
 
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+# The internal engineering docs (docs/README.md, decisions/, agents/, marketing/)
+# are Markdown written for whoever changes this repo, not for its users, and are
+# no part of the published tree. See docs/README.md.
+exclude_patterns = [
+    "_build",
+    "Thumbs.db",
+    ".DS_Store",
+    "README.md",
+    "agents",
+    "decisions",
+    "marketing",
+]
 
 
 # -- Options for HTML output -------------------------------------------------
