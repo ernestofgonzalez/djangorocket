@@ -1,0 +1,441 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Getting started" href="getting-started.html">
+
+    <link rel="shortcut icon" href="_static/favicon.svg"><!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 --><title>Django Rocket documentation</title><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=96151097" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="_static/css/rocket.css?v=58674c64" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #faf9f1;
+  --color-code-foreground: #1b2a21;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #111511;
+  --color-code-foreground: #f0efe3;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #111511;
+  --color-code-foreground: #f0efe3;
+  
+      }
+    }
+  }
+</style>
+<link rel="stylesheet" href="_static/css/landing.css">
+<link rel="preload" href="_static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="_static/fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="#"><div class="brand">Django Rocket</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand dr-brand" href="#">
+  <svg class="dr-brand__mark" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect class="dr-px-flame-deep" x="2" y="0" width="12" height="1"/><rect class="dr-px-flame-deep" x="1" y="1" width="1" height="1"/><rect class="dr-px-flame" x="2" y="1" width="12" height="1"/><rect class="dr-px-flame-deep" x="14" y="1" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="2" width="1" height="1"/><rect class="dr-px-flame" x="1" y="2" width="6" height="1"/><rect class="dr-px-ink" x="7" y="2" width="2" height="1"/><rect class="dr-px-flame" x="9" y="2" width="6" height="1"/><rect class="dr-px-flame-deep" x="15" y="2" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="3" width="1" height="1"/><rect class="dr-px-flame" x="1" y="3" width="5" height="1"/><rect class="dr-px-ink" x="6" y="3" width="1" height="1"/><rect class="dr-px-hull" x="7" y="3" width="2" height="1"/><rect class="dr-px-ink" x="9" y="3" width="1" height="1"/><rect class="dr-px-flame" x="10" y="3" width="5" height="1"/><rect class="dr-px-flame-deep" x="15" y="3" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="4" width="1" height="1"/><rect class="dr-px-flame" x="1" y="4" width="4" height="1"/><rect class="dr-px-ink" x="5" y="4" width="1" height="1"/><rect class="dr-px-hull" x="6" y="4" width="4" height="1"/><rect class="dr-px-ink" x="10" y="4" width="1" height="1"/><rect class="dr-px-flame" x="11" y="4" width="4" height="1"/><rect class="dr-px-flame-deep" x="15" y="4" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="5" width="1" height="1"/><rect class="dr-px-flame" x="1" y="5" width="4" height="1"/><rect class="dr-px-ink" x="5" y="5" width="1" height="1"/><rect class="dr-px-hull" x="6" y="5" width="1" height="1"/><rect class="dr-px-ink" x="7" y="5" width="2" height="1"/><rect class="dr-px-hull" x="9" y="5" width="1" height="1"/><rect class="dr-px-ink" x="10" y="5" width="1" height="1"/><rect class="dr-px-flame" x="11" y="5" width="4" height="1"/><rect class="dr-px-flame-deep" x="15" y="5" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="6" width="1" height="1"/><rect class="dr-px-flame" x="1" y="6" width="4" height="1"/><rect class="dr-px-ink" x="5" y="6" width="1" height="1"/><rect class="dr-px-hull" x="6" y="6" width="1" height="1"/><rect class="dr-px-ink" x="7" y="6" width="2" height="1"/><rect class="dr-px-hull" x="9" y="6" width="1" height="1"/><rect class="dr-px-ink" x="10" y="6" width="1" height="1"/><rect class="dr-px-flame" x="11" y="6" width="4" height="1"/><rect class="dr-px-flame-deep" x="15" y="6" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="7" width="1" height="1"/><rect class="dr-px-flame" x="1" y="7" width="4" height="1"/><rect class="dr-px-ink" x="5" y="7" width="1" height="1"/><rect class="dr-px-hull" x="6" y="7" width="4" height="1"/><rect class="dr-px-ink" x="10" y="7" width="1" height="1"/><rect class="dr-px-flame" x="11" y="7" width="4" height="1"/><rect class="dr-px-flame-deep" x="15" y="7" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="8" width="1" height="1"/><rect class="dr-px-flame" x="1" y="8" width="3" height="1"/><rect class="dr-px-ink" x="4" y="8" width="2" height="1"/><rect class="dr-px-hull" x="6" y="8" width="4" height="1"/><rect class="dr-px-ink" x="10" y="8" width="2" height="1"/><rect class="dr-px-flame" x="12" y="8" width="3" height="1"/><rect class="dr-px-flame-deep" x="15" y="8" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="9" width="1" height="1"/><rect class="dr-px-flame" x="1" y="9" width="2" height="1"/><rect class="dr-px-ink" x="3" y="9" width="1" height="1"/><rect class="dr-px-sun" x="4" y="9" width="1" height="1"/><rect class="dr-px-ink" x="5" y="9" width="1" height="1"/><rect class="dr-px-hull" x="6" y="9" width="4" height="1"/><rect class="dr-px-ink" x="10" y="9" width="1" height="1"/><rect class="dr-px-sun" x="11" y="9" width="1" height="1"/><rect class="dr-px-ink" x="12" y="9" width="1" height="1"/><rect class="dr-px-flame" x="13" y="9" width="2" height="1"/><rect class="dr-px-flame-deep" x="15" y="9" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="10" width="1" height="1"/><rect class="dr-px-flame" x="1" y="10" width="2" height="1"/><rect class="dr-px-ink" x="3" y="10" width="1" height="1"/><rect class="dr-px-sun" x="4" y="10" width="1" height="1"/><rect class="dr-px-ink" x="5" y="10" width="6" height="1"/><rect class="dr-px-sun" x="11" y="10" width="1" height="1"/><rect class="dr-px-ink" x="12" y="10" width="1" height="1"/><rect class="dr-px-flame" x="13" y="10" width="2" height="1"/><rect class="dr-px-flame-deep" x="15" y="10" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="11" width="1" height="1"/><rect class="dr-px-flame" x="1" y="11" width="2" height="1"/><rect class="dr-px-ink" x="3" y="11" width="2" height="1"/><rect class="dr-px-flame" x="5" y="11" width="1" height="1"/><rect class="dr-px-ink" x="6" y="11" width="1" height="1"/><rect class="dr-px-sun" x="7" y="11" width="2" height="1"/><rect class="dr-px-ink" x="9" y="11" width="1" height="1"/><rect class="dr-px-flame" x="10" y="11" width="1" height="1"/><rect class="dr-px-ink" x="11" y="11" width="2" height="1"/><rect class="dr-px-flame" x="13" y="11" width="2" height="1"/><rect class="dr-px-flame-deep" x="15" y="11" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="12" width="1" height="1"/><rect class="dr-px-flame" x="1" y="12" width="6" height="1"/><rect class="dr-px-ink" x="7" y="12" width="2" height="1"/><rect class="dr-px-flame" x="9" y="12" width="6" height="1"/><rect class="dr-px-flame-deep" x="15" y="12" width="1" height="1"/><rect class="dr-px-flame-deep" x="0" y="13" width="1" height="1"/><rect class="dr-px-flame" x="1" y="13" width="14" height="1"/><rect class="dr-px-flame-deep" x="15" y="13" width="1" height="1"/><rect class="dr-px-flame-deep" x="1" y="14" width="1" height="1"/><rect class="dr-px-flame" x="2" y="14" width="12" height="1"/><rect class="dr-px-flame-deep" x="14" y="14" width="1" height="1"/><rect class="dr-px-flame-deep" x="2" y="15" width="12" height="1"/></svg>
+  <span class="dr-brand__text">
+    <span class="sidebar-brand-text">Django Rocket</span>
+    <span class="dr-brand__version">v1.0.0a2</span>
+  </span>
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="initial-project-structure.html">Initial project structure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Build</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="components.html">UI components</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/index.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          
+<div class="dr-landing">
+
+  <section class="dr-hero">
+    <div class="dr-hero__pitch">
+      <h1>Get your Django SaaS off the launchpad</h1>
+      <p class="dr-hero__lede">
+        Django Rocket generates a Django project with accounts, Stripe billing,
+        search and a UI kit already wired together. These docs cover the way
+        from an empty folder to a running app.
+      </p>
+      <div class="highlight-sh notranslate dr-hero__terminal"><div class="highlight"><pre><span class="gp">$ </span>pip install djrocket
+<span class="gp">$ </span>djangorocket init</pre></div></div>
+      <p class="dr-hero__note">
+        The package is <code class="docutils literal notranslate"><span class="pre">djrocket</span></code>.
+        The command it installs is <code class="docutils literal notranslate"><span class="pre">djangorocket</span></code>.
+      </p>
+      <p class="dr-hero__actions">
+        <a class="dr-button dr-button--primary" href="getting-started.html">Get started</a>
+        <a class="dr-button" href="components.html">Browse UI components</a>
+      </p>
+    </div>
+
+    <aside class="dr-preflight" aria-labelledby="dr-preflight-title" data-preflight>
+      <div class="dr-preflight__pad" aria-hidden="true">
+        <svg class="dr-star dr-star--near" viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false"><rect class="dr-px-ink" x="3" y="0" width="1" height="1"/><rect class="dr-px-ink" x="2" y="1" width="1" height="1"/><rect class="dr-px-sun" x="3" y="1" width="1" height="1"/><rect class="dr-px-ink" x="4" y="1" width="1" height="1"/><rect class="dr-px-ink" x="1" y="2" width="2" height="1"/><rect class="dr-px-sun" x="3" y="2" width="1" height="1"/><rect class="dr-px-ink" x="4" y="2" width="2" height="1"/><rect class="dr-px-ink" x="0" y="3" width="1" height="1"/><rect class="dr-px-sun" x="1" y="3" width="5" height="1"/><rect class="dr-px-ink" x="6" y="3" width="1" height="1"/><rect class="dr-px-ink" x="1" y="4" width="2" height="1"/><rect class="dr-px-sun" x="3" y="4" width="1" height="1"/><rect class="dr-px-ink" x="4" y="4" width="2" height="1"/><rect class="dr-px-ink" x="2" y="5" width="1" height="1"/><rect class="dr-px-sun" x="3" y="5" width="1" height="1"/><rect class="dr-px-ink" x="4" y="5" width="1" height="1"/><rect class="dr-px-ink" x="3" y="6" width="1" height="1"/></svg>
+        <svg class="dr-star dr-star--far" viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false"><rect class="dr-px-ink" x="3" y="0" width="1" height="1"/><rect class="dr-px-ink" x="2" y="1" width="1" height="1"/><rect class="dr-px-sun" x="3" y="1" width="1" height="1"/><rect class="dr-px-ink" x="4" y="1" width="1" height="1"/><rect class="dr-px-ink" x="1" y="2" width="2" height="1"/><rect class="dr-px-sun" x="3" y="2" width="1" height="1"/><rect class="dr-px-ink" x="4" y="2" width="2" height="1"/><rect class="dr-px-ink" x="0" y="3" width="1" height="1"/><rect class="dr-px-sun" x="1" y="3" width="5" height="1"/><rect class="dr-px-ink" x="6" y="3" width="1" height="1"/><rect class="dr-px-ink" x="1" y="4" width="2" height="1"/><rect class="dr-px-sun" x="3" y="4" width="1" height="1"/><rect class="dr-px-ink" x="4" y="4" width="2" height="1"/><rect class="dr-px-ink" x="2" y="5" width="1" height="1"/><rect class="dr-px-sun" x="3" y="5" width="1" height="1"/><rect class="dr-px-ink" x="4" y="5" width="1" height="1"/><rect class="dr-px-ink" x="3" y="6" width="1" height="1"/></svg>
+        <svg class="dr-rocket" viewBox="0 0 23 34" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  <g class="dr-rocket__flame dr-rocket__flame--tall" transform="translate(0 27)"><rect class="dr-px-ink" x="7" y="0" width="1" height="1"/><rect class="dr-px-flame" x="8" y="0" width="7" height="1"/><rect class="dr-px-ink" x="15" y="0" width="1" height="1"/><rect class="dr-px-ink" x="7" y="1" width="1" height="1"/><rect class="dr-px-flame" x="8" y="1" width="1" height="1"/><rect class="dr-px-sun" x="9" y="1" width="5" height="1"/><rect class="dr-px-flame" x="14" y="1" width="1" height="1"/><rect class="dr-px-ink" x="15" y="1" width="1" height="1"/><rect class="dr-px-ink" x="8" y="2" width="1" height="1"/><rect class="dr-px-flame" x="9" y="2" width="1" height="1"/><rect class="dr-px-sun" x="10" y="2" width="3" height="1"/><rect class="dr-px-flame" x="13" y="2" width="1" height="1"/><rect class="dr-px-ink" x="14" y="2" width="1" height="1"/><rect class="dr-px-ink" x="8" y="3" width="1" height="1"/><rect class="dr-px-flame" x="9" y="3" width="1" height="1"/><rect class="dr-px-sun" x="10" y="3" width="3" height="1"/><rect class="dr-px-flame" x="13" y="3" width="1" height="1"/><rect class="dr-px-ink" x="14" y="3" width="1" height="1"/><rect class="dr-px-ink" x="9" y="4" width="1" height="1"/><rect class="dr-px-flame" x="10" y="4" width="1" height="1"/><rect class="dr-px-sun" x="11" y="4" width="1" height="1"/><rect class="dr-px-flame" x="12" y="4" width="1" height="1"/><rect class="dr-px-ink" x="13" y="4" width="1" height="1"/><rect class="dr-px-ink" x="10" y="5" width="1" height="1"/><rect class="dr-px-flame" x="11" y="5" width="1" height="1"/><rect class="dr-px-ink" x="12" y="5" width="1" height="1"/><rect class="dr-px-ink" x="11" y="6" width="1" height="1"/></g>
+  <g class="dr-rocket__flame dr-rocket__flame--short" transform="translate(0 27)"><rect class="dr-px-ink" x="7" y="0" width="1" height="1"/><rect class="dr-px-flame" x="8" y="0" width="7" height="1"/><rect class="dr-px-ink" x="15" y="0" width="1" height="1"/><rect class="dr-px-ink" x="8" y="1" width="1" height="1"/><rect class="dr-px-flame" x="9" y="1" width="1" height="1"/><rect class="dr-px-sun" x="10" y="1" width="3" height="1"/><rect class="dr-px-flame" x="13" y="1" width="1" height="1"/><rect class="dr-px-ink" x="14" y="1" width="1" height="1"/><rect class="dr-px-ink" x="8" y="2" width="1" height="1"/><rect class="dr-px-flame" x="9" y="2" width="1" height="1"/><rect class="dr-px-sun" x="10" y="2" width="3" height="1"/><rect class="dr-px-flame" x="13" y="2" width="1" height="1"/><rect class="dr-px-ink" x="14" y="2" width="1" height="1"/><rect class="dr-px-ink" x="9" y="3" width="1" height="1"/><rect class="dr-px-flame" x="10" y="3" width="1" height="1"/><rect class="dr-px-sun" x="11" y="3" width="1" height="1"/><rect class="dr-px-flame" x="12" y="3" width="1" height="1"/><rect class="dr-px-ink" x="13" y="3" width="1" height="1"/><rect class="dr-px-ink" x="10" y="4" width="1" height="1"/><rect class="dr-px-flame" x="11" y="4" width="1" height="1"/><rect class="dr-px-ink" x="12" y="4" width="1" height="1"/><rect class="dr-px-ink" x="11" y="5" width="1" height="1"/></g>
+  <g><rect class="dr-px-ink" x="11" y="0" width="1" height="1"/><rect class="dr-px-ink" x="10" y="1" width="1" height="1"/><rect class="dr-px-flame" x="11" y="1" width="1" height="1"/><rect class="dr-px-ink" x="12" y="1" width="1" height="1"/><rect class="dr-px-ink" x="9" y="2" width="1" height="1"/><rect class="dr-px-flame" x="10" y="2" width="3" height="1"/><rect class="dr-px-ink" x="13" y="2" width="1" height="1"/><rect class="dr-px-ink" x="8" y="3" width="1" height="1"/><rect class="dr-px-flame" x="9" y="3" width="5" height="1"/><rect class="dr-px-ink" x="14" y="3" width="1" height="1"/><rect class="dr-px-ink" x="8" y="4" width="1" height="1"/><rect class="dr-px-flame" x="9" y="4" width="5" height="1"/><rect class="dr-px-ink" x="14" y="4" width="1" height="1"/><rect class="dr-px-ink" x="7" y="5" width="1" height="1"/><rect class="dr-px-flame" x="8" y="5" width="7" height="1"/><rect class="dr-px-ink" x="15" y="5" width="1" height="1"/><rect class="dr-px-ink" x="6" y="6" width="1" height="1"/><rect class="dr-px-flame" x="7" y="6" width="9" height="1"/><rect class="dr-px-ink" x="16" y="6" width="1" height="1"/><rect class="dr-px-ink" x="6" y="7" width="1" height="1"/><rect class="dr-px-flame" x="7" y="7" width="9" height="1"/><rect class="dr-px-ink" x="16" y="7" width="1" height="1"/><rect class="dr-px-ink" x="5" y="8" width="13" height="1"/><rect class="dr-px-ink" x="5" y="9" width="1" height="1"/><rect class="dr-px-hull" x="6" y="9" width="11" height="1"/><rect class="dr-px-ink" x="17" y="9" width="1" height="1"/><rect class="dr-px-ink" x="5" y="10" width="1" height="1"/><rect class="dr-px-hull" x="6" y="10" width="2" height="1"/><rect class="dr-px-ink" x="8" y="10" width="7" height="1"/><rect class="dr-px-hull" x="15" y="10" width="2" height="1"/><rect class="dr-px-ink" x="17" y="10" width="1" height="1"/><rect class="dr-px-ink" x="5" y="11" width="1" height="1"/><rect class="dr-px-hull" x="6" y="11" width="1" height="1"/><rect class="dr-px-ink" x="7" y="11" width="1" height="1"/><rect class="dr-px-glass" x="8" y="11" width="7" height="1"/><rect class="dr-px-ink" x="15" y="11" width="1" height="1"/><rect class="dr-px-hull" x="16" y="11" width="1" height="1"/><rect class="dr-px-ink" x="17" y="11" width="1" height="1"/><rect class="dr-px-ink" x="5" y="12" width="1" height="1"/><rect class="dr-px-hull" x="6" y="12" width="1" height="1"/><rect class="dr-px-ink" x="7" y="12" width="1" height="1"/><rect class="dr-px-glass" x="8" y="12" width="2" height="1"/><rect class="dr-px-ink" x="10" y="12" width="1" height="1"/><rect class="dr-px-glass" x="11" y="12" width="1" height="1"/><rect class="dr-px-ink" x="12" y="12" width="1" height="1"/><rect class="dr-px-glass" x="13" y="12" width="2" height="1"/><rect class="dr-px-ink" x="15" y="12" width="1" height="1"/><rect class="dr-px-hull" x="16" y="12" width="1" height="1"/><rect class="dr-px-ink" x="17" y="12" width="1" height="1"/><rect class="dr-px-ink" x="5" y="13" width="1" height="1"/><rect class="dr-px-hull" x="6" y="13" width="1" height="1"/><rect class="dr-px-ink" x="7" y="13" width="1" height="1"/><rect class="dr-px-glass" x="8" y="13" width="2" height="1"/><rect class="dr-px-ink" x="10" y="13" width="1" height="1"/><rect class="dr-px-glass" x="11" y="13" width="1" height="1"/><rect class="dr-px-ink" x="12" y="13" width="1" height="1"/><rect class="dr-px-glass" x="13" y="13" width="2" height="1"/><rect class="dr-px-ink" x="15" y="13" width="1" height="1"/><rect class="dr-px-hull" x="16" y="13" width="1" height="1"/><rect class="dr-px-ink" x="17" y="13" width="1" height="1"/><rect class="dr-px-ink" x="5" y="14" width="1" height="1"/><rect class="dr-px-hull" x="6" y="14" width="1" height="1"/><rect class="dr-px-ink" x="7" y="14" width="1" height="1"/><rect class="dr-px-glass" x="8" y="14" width="7" height="1"/><rect class="dr-px-ink" x="15" y="14" width="1" height="1"/><rect class="dr-px-hull" x="16" y="14" width="1" height="1"/><rect class="dr-px-ink" x="17" y="14" width="1" height="1"/><rect class="dr-px-ink" x="5" y="15" width="1" height="1"/><rect class="dr-px-hull" x="6" y="15" width="1" height="1"/><rect class="dr-px-ink" x="7" y="15" width="1" height="1"/><rect class="dr-px-glass" x="8" y="15" width="1" height="1"/><rect class="dr-px-ink" x="9" y="15" width="1" height="1"/><rect class="dr-px-glass" x="10" y="15" width="3" height="1"/><rect class="dr-px-ink" x="13" y="15" width="1" height="1"/><rect class="dr-px-glass" x="14" y="15" width="1" height="1"/><rect class="dr-px-ink" x="15" y="15" width="1" height="1"/><rect class="dr-px-hull" x="16" y="15" width="1" height="1"/><rect class="dr-px-ink" x="17" y="15" width="1" height="1"/><rect class="dr-px-ink" x="5" y="16" width="1" height="1"/><rect class="dr-px-hull" x="6" y="16" width="1" height="1"/><rect class="dr-px-ink" x="7" y="16" width="1" height="1"/><rect class="dr-px-glass" x="8" y="16" width="2" height="1"/><rect class="dr-px-ink" x="10" y="16" width="3" height="1"/><rect class="dr-px-glass" x="13" y="16" width="2" height="1"/><rect class="dr-px-ink" x="15" y="16" width="1" height="1"/><rect class="dr-px-hull" x="16" y="16" width="1" height="1"/><rect class="dr-px-ink" x="17" y="16" width="1" height="1"/><rect class="dr-px-ink" x="5" y="17" width="1" height="1"/><rect class="dr-px-hull" x="6" y="17" width="1" height="1"/><rect class="dr-px-ink" x="7" y="17" width="1" height="1"/><rect class="dr-px-glass" x="8" y="17" width="7" height="1"/><rect class="dr-px-ink" x="15" y="17" width="1" height="1"/><rect class="dr-px-hull" x="16" y="17" width="1" height="1"/><rect class="dr-px-ink" x="17" y="17" width="1" height="1"/><rect class="dr-px-ink" x="5" y="18" width="1" height="1"/><rect class="dr-px-hull" x="6" y="18" width="2" height="1"/><rect class="dr-px-ink" x="8" y="18" width="7" height="1"/><rect class="dr-px-hull" x="15" y="18" width="2" height="1"/><rect class="dr-px-ink" x="17" y="18" width="1" height="1"/><rect class="dr-px-ink" x="4" y="19" width="2" height="1"/><rect class="dr-px-hull" x="6" y="19" width="11" height="1"/><rect class="dr-px-ink" x="17" y="19" width="2" height="1"/><rect class="dr-px-ink" x="3" y="20" width="1" height="1"/><rect class="dr-px-flame" x="4" y="20" width="1" height="1"/><rect class="dr-px-ink" x="5" y="20" width="1" height="1"/><rect class="dr-px-hull" x="6" y="20" width="11" height="1"/><rect class="dr-px-ink" x="17" y="20" width="1" height="1"/><rect class="dr-px-flame" x="18" y="20" width="1" height="1"/><rect class="dr-px-ink" x="19" y="20" width="1" height="1"/><rect class="dr-px-ink" x="2" y="21" width="1" height="1"/><rect class="dr-px-flame" x="3" y="21" width="2" height="1"/><rect class="dr-px-ink" x="5" y="21" width="13" height="1"/><rect class="dr-px-flame" x="18" y="21" width="2" height="1"/><rect class="dr-px-ink" x="20" y="21" width="1" height="1"/><rect class="dr-px-ink" x="1" y="22" width="1" height="1"/><rect class="dr-px-flame" x="2" y="22" width="3" height="1"/><rect class="dr-px-ink" x="5" y="22" width="1" height="1"/><rect class="dr-px-hull" x="6" y="22" width="11" height="1"/><rect class="dr-px-ink" x="17" y="22" width="1" height="1"/><rect class="dr-px-flame" x="18" y="22" width="3" height="1"/><rect class="dr-px-ink" x="21" y="22" width="1" height="1"/><rect class="dr-px-ink" x="0" y="23" width="1" height="1"/><rect class="dr-px-flame" x="1" y="23" width="4" height="1"/><rect class="dr-px-ink" x="5" y="23" width="1" height="1"/><rect class="dr-px-hull" x="6" y="23" width="11" height="1"/><rect class="dr-px-ink" x="17" y="23" width="1" height="1"/><rect class="dr-px-flame" x="18" y="23" width="4" height="1"/><rect class="dr-px-ink" x="22" y="23" width="1" height="1"/><rect class="dr-px-ink" x="0" y="24" width="1" height="1"/><rect class="dr-px-flame" x="1" y="24" width="3" height="1"/><rect class="dr-px-ink" x="4" y="24" width="15" height="1"/><rect class="dr-px-flame" x="19" y="24" width="3" height="1"/><rect class="dr-px-ink" x="22" y="24" width="1" height="1"/><rect class="dr-px-ink" x="0" y="25" width="1" height="1"/><rect class="dr-px-flame" x="1" y="25" width="2" height="1"/><rect class="dr-px-ink" x="3" y="25" width="1" height="1"/><rect class="dr-px-ink" x="6" y="25" width="1" height="1"/><rect class="dr-px-steel" x="7" y="25" width="9" height="1"/><rect class="dr-px-ink" x="16" y="25" width="1" height="1"/><rect class="dr-px-ink" x="19" y="25" width="1" height="1"/><rect class="dr-px-flame" x="20" y="25" width="2" height="1"/><rect class="dr-px-ink" x="22" y="25" width="1" height="1"/><rect class="dr-px-ink" x="0" y="26" width="3" height="1"/><rect class="dr-px-ink" x="6" y="26" width="11" height="1"/><rect class="dr-px-ink" x="20" y="26" width="3" height="1"/></g>
+</svg>
+      </div>
+      <h2 id="dr-preflight-title">Pre-flight checklist</h2>
+      <p class="dr-preflight__intro">
+        Seven things a fresh project needs before its first run. Each one
+        opens its step in the development guide.
+      </p>
+      <ol class="dr-preflight__checks">
+        <li>
+          <input type="checkbox" id="dr-check-1" aria-labelledby="dr-check-1-label" data-preflight-check="install-project-requirements">
+          <a id="dr-check-1-label" href="development.html#install-project-requirements">Install project requirements</a>
+        </li>
+        <li>
+          <input type="checkbox" id="dr-check-2" aria-labelledby="dr-check-2-label" data-preflight-check="set-up-docker-containers">
+          <a id="dr-check-2-label" href="development.html#set-up-docker-containers">Set up Docker containers</a>
+        </li>
+        <li>
+          <input type="checkbox" id="dr-check-3" aria-labelledby="dr-check-3-label" data-preflight-check="configure-opensearch-dsl">
+          <a id="dr-check-3-label" href="development.html#configure-opensearch-dsl">Configure OpenSearch DSL</a>
+        </li>
+        <li>
+          <input type="checkbox" id="dr-check-4" aria-labelledby="dr-check-4-label" data-preflight-check="run-migrations">
+          <a id="dr-check-4-label" href="development.html#run-migrations">Run migrations</a>
+        </li>
+        <li>
+          <input type="checkbox" id="dr-check-5" aria-labelledby="dr-check-5-label" data-preflight-check="set-up-stripe">
+          <a id="dr-check-5-label" href="development.html#set-up-stripe">Set up Stripe</a>
+        </li>
+        <li>
+          <input type="checkbox" id="dr-check-6" aria-labelledby="dr-check-6-label" data-preflight-check="set-up-sign-in-with-google">
+          <a id="dr-check-6-label" href="development.html#set-up-sign-in-with-google">Set up Sign in with Google</a>
+        </li>
+        <li>
+          <input type="checkbox" id="dr-check-7" aria-labelledby="dr-check-7-label" data-preflight-check="install-tailwind-dependencies">
+          <a id="dr-check-7-label" href="development.html#install-tailwind-dependencies">Install Tailwind dependencies</a>
+        </li>
+      </ol>
+      <div class="dr-preflight__footer" data-preflight-footer hidden>
+        <div class="dr-preflight__gauge" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="dr-preflight__status" role="status" data-preflight-status>0 of 7 done</p>
+        <button class="dr-preflight__reset" type="button" data-preflight-reset hidden>Start over</button>
+        <a class="dr-button dr-preflight__go" href="development.html#running-the-project" data-preflight-go hidden>Run the project</a>
+      </div>
+    </aside>
+  </section>
+
+  <section class="dr-manuals" aria-labelledby="dr-manuals-title">
+    <h2 id="dr-manuals-title">Find your way around</h2>
+    <div class="dr-manuals__grid">
+      <a class="dr-card dr-card--half" href="getting-started.html">
+        <span class="dr-card__icon dr-card__icon--sun"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect class="dr-px-current" x="1" y="1" width="10" height="1"/><rect class="dr-px-current" x="1" y="2" width="1" height="1"/><rect class="dr-px-current" x="10" y="2" width="1" height="1"/><rect class="dr-px-current" x="1" y="3" width="1" height="1"/><rect class="dr-px-current" x="3" y="3" width="1" height="1"/><rect class="dr-px-current" x="10" y="3" width="1" height="1"/><rect class="dr-px-current" x="1" y="4" width="1" height="1"/><rect class="dr-px-current" x="4" y="4" width="1" height="1"/><rect class="dr-px-current" x="10" y="4" width="1" height="1"/><rect class="dr-px-current" x="1" y="5" width="1" height="1"/><rect class="dr-px-current" x="5" y="5" width="1" height="1"/><rect class="dr-px-current" x="10" y="5" width="1" height="1"/><rect class="dr-px-current" x="1" y="6" width="1" height="1"/><rect class="dr-px-current" x="4" y="6" width="1" height="1"/><rect class="dr-px-current" x="10" y="6" width="1" height="1"/><rect class="dr-px-current" x="1" y="7" width="1" height="1"/><rect class="dr-px-current" x="3" y="7" width="1" height="1"/><rect class="dr-px-current" x="6" y="7" width="3" height="1"/><rect class="dr-px-current" x="10" y="7" width="1" height="1"/><rect class="dr-px-current" x="1" y="8" width="1" height="1"/><rect class="dr-px-current" x="10" y="8" width="1" height="1"/><rect class="dr-px-current" x="1" y="9" width="10" height="1"/></svg></span>
+        <span class="dr-card__title">Getting started</span>
+        <span class="dr-card__text">Install the CLI, generate a project and see what lands on disk.</span>
+      </a>
+      <a class="dr-card dr-card--half" href="initial-project-structure.html">
+        <span class="dr-card__icon dr-card__icon--sky"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect class="dr-px-current" x="1" y="1" width="4" height="1"/><rect class="dr-px-current" x="1" y="2" width="1" height="1"/><rect class="dr-px-current" x="5" y="2" width="1" height="1"/><rect class="dr-px-current" x="1" y="3" width="1" height="1"/><rect class="dr-px-current" x="6" y="3" width="5" height="1"/><rect class="dr-px-current" x="1" y="4" width="1" height="1"/><rect class="dr-px-current" x="10" y="4" width="1" height="1"/><rect class="dr-px-current" x="1" y="5" width="1" height="1"/><rect class="dr-px-current" x="10" y="5" width="1" height="1"/><rect class="dr-px-current" x="1" y="6" width="1" height="1"/><rect class="dr-px-current" x="10" y="6" width="1" height="1"/><rect class="dr-px-current" x="1" y="7" width="1" height="1"/><rect class="dr-px-current" x="10" y="7" width="1" height="1"/><rect class="dr-px-current" x="1" y="8" width="1" height="1"/><rect class="dr-px-current" x="10" y="8" width="1" height="1"/><rect class="dr-px-current" x="1" y="9" width="10" height="1"/></svg></span>
+        <span class="dr-card__title">Initial project structure</span>
+        <span class="dr-card__text">The files and folders a generated project starts with.</span>
+      </a>
+      <a class="dr-card dr-card--third" href="development.html">
+        <span class="dr-card__icon dr-card__icon--mint"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect class="dr-px-current" x="7" y="1" width="2" height="1"/><rect class="dr-px-current" x="6" y="2" width="2" height="1"/><rect class="dr-px-current" x="6" y="3" width="2" height="1"/><rect class="dr-px-current" x="10" y="3" width="1" height="1"/><rect class="dr-px-current" x="6" y="4" width="5" height="1"/><rect class="dr-px-current" x="5" y="5" width="5" height="1"/><rect class="dr-px-current" x="4" y="6" width="3" height="1"/><rect class="dr-px-current" x="3" y="7" width="3" height="1"/><rect class="dr-px-current" x="2" y="8" width="3" height="1"/><rect class="dr-px-current" x="1" y="9" width="3" height="1"/><rect class="dr-px-current" x="1" y="10" width="2" height="1"/></svg></span>
+        <span class="dr-card__title">Development</span>
+        <span class="dr-card__text">Requirements, Docker services, Stripe, Sign in with Google and Tailwind, step by step.</span>
+      </a>
+      <a class="dr-card dr-card--wide" href="components.html">
+        <span class="dr-card__icon dr-card__icon--flame"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect class="dr-px-current" x="1" y="1" width="4" height="1"/><rect class="dr-px-current" x="8" y="1" width="1" height="1"/><rect class="dr-px-current" x="1" y="2" width="1" height="1"/><rect class="dr-px-current" x="4" y="2" width="1" height="1"/><rect class="dr-px-current" x="8" y="2" width="1" height="1"/><rect class="dr-px-current" x="1" y="3" width="1" height="1"/><rect class="dr-px-current" x="4" y="3" width="1" height="1"/><rect class="dr-px-current" x="6" y="3" width="5" height="1"/><rect class="dr-px-current" x="1" y="4" width="4" height="1"/><rect class="dr-px-current" x="8" y="4" width="1" height="1"/><rect class="dr-px-current" x="8" y="5" width="1" height="1"/><rect class="dr-px-current" x="1" y="6" width="4" height="1"/><rect class="dr-px-current" x="6" y="6" width="4" height="1"/><rect class="dr-px-current" x="1" y="7" width="1" height="1"/><rect class="dr-px-current" x="4" y="7" width="1" height="1"/><rect class="dr-px-current" x="6" y="7" width="1" height="1"/><rect class="dr-px-current" x="9" y="7" width="1" height="1"/><rect class="dr-px-current" x="1" y="8" width="1" height="1"/><rect class="dr-px-current" x="4" y="8" width="1" height="1"/><rect class="dr-px-current" x="6" y="8" width="1" height="1"/><rect class="dr-px-current" x="9" y="8" width="1" height="1"/><rect class="dr-px-current" x="1" y="9" width="4" height="1"/><rect class="dr-px-current" x="6" y="9" width="4" height="1"/></svg></span>
+        <span class="dr-card__title">UI components</span>
+        <span class="dr-card__text">
+          Twenty components, each a single Django template you own. Six ship
+          with a new project and the rest are one command away.
+        </span>
+        <code class="dr-card__command"><span aria-hidden="true">$ </span>djangorocket add dialog table toast</code>
+      </a>
+      <a class="dr-card dr-card--strip" href="changelog.html">
+        <span class="dr-card__icon dr-card__icon--paper"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect class="dr-px-current" x="2" y="1" width="8" height="1"/><rect class="dr-px-current" x="2" y="2" width="1" height="1"/><rect class="dr-px-current" x="9" y="2" width="1" height="1"/><rect class="dr-px-current" x="2" y="3" width="1" height="1"/><rect class="dr-px-current" x="4" y="3" width="4" height="1"/><rect class="dr-px-current" x="9" y="3" width="1" height="1"/><rect class="dr-px-current" x="2" y="4" width="1" height="1"/><rect class="dr-px-current" x="9" y="4" width="1" height="1"/><rect class="dr-px-current" x="2" y="5" width="1" height="1"/><rect class="dr-px-current" x="4" y="5" width="4" height="1"/><rect class="dr-px-current" x="9" y="5" width="1" height="1"/><rect class="dr-px-current" x="2" y="6" width="1" height="1"/><rect class="dr-px-current" x="9" y="6" width="1" height="1"/><rect class="dr-px-current" x="2" y="7" width="1" height="1"/><rect class="dr-px-current" x="4" y="7" width="2" height="1"/><rect class="dr-px-current" x="9" y="7" width="1" height="1"/><rect class="dr-px-current" x="2" y="8" width="1" height="1"/><rect class="dr-px-current" x="9" y="8" width="1" height="1"/><rect class="dr-px-current" x="2" y="9" width="1" height="1"/><rect class="dr-px-current" x="4" y="9" width="1" height="1"/><rect class="dr-px-current" x="6" y="9" width="2" height="1"/><rect class="dr-px-current" x="9" y="9" width="1" height="1"/><rect class="dr-px-current" x="2" y="10" width="2" height="1"/><rect class="dr-px-current" x="5" y="10" width="1" height="1"/><rect class="dr-px-current" x="8" y="10" width="2" height="1"/></svg></span>
+        <span class="dr-card__title">Changelog</span>
+        <span class="dr-card__text">What changed in each release. These docs describe v1.0.0a2.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="dr-onboard" aria-labelledby="dr-onboard-title">
+    <h2 id="dr-onboard-title">What a new project comes with</h2>
+    <dl>
+      <div>
+        <dt>Accounts</dt>
+        <dd>A custom user model with login, registration, and account, email and security settings pages.</dd>
+      </div>
+      <div>
+        <dt>Billing</dt>
+        <dd>Stripe subscriptions with checkout, cancel and reactivate flows and a webhook endpoint.</dd>
+      </div>
+      <div>
+        <dt>Styling</dt>
+        <dd>Templates built with Tailwind CSS, and a kit of UI components to compose pages from.</dd>
+      </div>
+      <div>
+        <dt>API</dt>
+        <dd>A REST API with token and API-key authentication, on Django REST framework.</dd>
+      </div>
+      <div>
+        <dt>Search and background work</dt>
+        <dd>Search backed by OpenSearch, and background tasks with Celery on Redis.</dd>
+      </div>
+      <div>
+        <dt>Local services</dt>
+        <dd>Postgres and Redis defined in <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>.</dd>
+      </div>
+    </dl>
+  </section>
+
+</div>
+
+        </article>
+      </div>
+      <footer>
+        
+<div class="related-pages">
+  <a class="next-page" href="getting-started.html">
+    <div class="page-info">
+      <div class="context"><span>Next</span></div>
+      <div class="title">Getting started</div>
+    </div>
+    <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+  </a>
+  
+</div>
+<div class="bottom-of-page">
+  <div class="left-details">
+    <div class="copyright">Copyright &#169; 2023-2026, Ernesto F. González</div>
+    Released under the <a href="https://github.com/ErnestoFGonzalez/djangorocket/blob/main/LICENSE.md">Apache License 2.0</a>.
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a href="https://github.com/pradyunsg/furo">Furo</a>.
+  </div>
+  <div class="right-details">
+    <div class="dr-footer-links">
+      <a href="https://github.com/ErnestoFGonzalez/djangorocket">GitHub</a>
+      <a href="https://pypi.org/project/djrocket/">PyPI</a>
+      <a href="changelog.html">Changelog</a>
+    </div>
+  </div>
+</div>
+
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div>
+<script src="_static/documentation_options.js?v=93786a5a"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=35a8b989"></script>
+    
+<script defer src="_static/js/preflight.js"></script>
+</body>
+</html>
