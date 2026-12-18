@@ -1,0 +1,240 @@
+{#- The documentation's home page. index.rst asks for this template with a
+    ``:template:`` field (see conf.py) and contributes only the navigation.
+
+    The checklist links to headings of development.rst by their anchors, and
+    the cards to pages by name. Sphinx checks neither from a template, so when
+    a heading there is renamed, rename it in ``preflight`` below too. -#}
+{% extends "page.html" %}
+
+{%- set preflight = [
+  ("install-project-requirements", "Install project requirements"),
+  ("set-up-docker-containers", "Set up Docker containers"),
+  ("configure-opensearch-dsl", "Configure OpenSearch DSL"),
+  ("run-migrations", "Run migrations"),
+  ("set-up-stripe", "Set up Stripe"),
+  ("set-up-sign-in-with-google", "Set up Sign in with Google"),
+  ("install-tailwind-dependencies", "Install Tailwind dependencies"),
+] -%}
+
+{% from "rocket/sprite.html" import draw %}
+
+{#- The cards' icons: 12 by 12 sprites in one ink, which takes the card's
+    text colour. See rocket/sprite.html for how a sprite is written. -#}
+{%- set ink = {"K": "dr-px-current", "Y": "dr-px-sun"} -%}
+{%- set icons = {
+  "terminal": [
+    "............",
+    ".KKKKKKKKKK.",
+    ".K........K.",
+    ".K.K......K.",
+    ".K..K.....K.",
+    ".K...K....K.",
+    ".K..K.....K.",
+    ".K.K..KKK.K.",
+    ".K........K.",
+    ".KKKKKKKKKK.",
+    "............",
+    "............",
+  ],
+  "folder": [
+    "............",
+    ".KKKK.......",
+    ".K...K......",
+    ".K....KKKKK.",
+    ".K........K.",
+    ".K........K.",
+    ".K........K.",
+    ".K........K.",
+    ".K........K.",
+    ".KKKKKKKKKK.",
+    "............",
+    "............",
+  ],
+  "wrench": [
+    "............",
+    ".......KK...",
+    "......KK....",
+    "......KK..K.",
+    "......KKKKK.",
+    ".....KKKKK..",
+    "....KKK.....",
+    "...KKK......",
+    "..KKK.......",
+    ".KKK........",
+    ".KK.........",
+    "............",
+  ],
+  "blocks": [
+    "............",
+    ".KKKK...K...",
+    ".K..K...K...",
+    ".K..K.KKKKK.",
+    ".KKKK...K...",
+    "........K...",
+    ".KKKK.KKKK..",
+    ".K..K.K..K..",
+    ".K..K.K..K..",
+    ".KKKK.KKKK..",
+    "............",
+    "............",
+  ],
+  "log": [
+    "............",
+    "..KKKKKKKK..",
+    "..K......K..",
+    "..K.KKKK.K..",
+    "..K......K..",
+    "..K.KKKK.K..",
+    "..K......K..",
+    "..K.KK...K..",
+    "..K......K..",
+    "..K.K.KK.K..",
+    "..KK.K..KK..",
+    "............",
+  ],
+} -%}
+{%- set star = [
+  "...K...",
+  "..KYK..",
+  ".KKYKK.",
+  "KYYYYYK",
+  ".KKYKK.",
+  "..KYK..",
+  "...K...",
+] -%}
+{%- macro icon(name, tint) -%}
+<span class="dr-card__icon dr-card__icon--{{ tint }}"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">{{ draw(icons[name], ink) }}</svg></span>
+{%- endmacro %}
+
+{% block htmltitle %}<title>{{ project }} documentation</title>{% endblock %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ pathto('_static/css/landing.css', 1) }}">
+{% endblock %}
+
+{% block content %}
+<div class="dr-landing">
+
+  <section class="dr-hero">
+    <div class="dr-hero__pitch">
+      <h1>Get your Django SaaS off the launchpad</h1>
+      <p class="dr-hero__lede">
+        Django Rocket generates a Django project with accounts, Stripe billing,
+        search and a UI kit already wired together. These docs cover the way
+        from an empty folder to a running app.
+      </p>
+      <div class="highlight-sh notranslate dr-hero__terminal"><div class="highlight"><pre><span class="gp">$ </span>pip install djrocket
+<span class="gp">$ </span>djangorocket init</pre></div></div>
+      <p class="dr-hero__note">
+        The package is <code class="docutils literal notranslate"><span class="pre">djrocket</span></code>.
+        The command it installs is <code class="docutils literal notranslate"><span class="pre">djangorocket</span></code>.
+      </p>
+      <p class="dr-hero__actions">
+        <a class="dr-button dr-button--primary" href="{{ pathto('getting-started') }}">Get started</a>
+        <a class="dr-button" href="{{ pathto('components') }}">Browse UI components</a>
+      </p>
+    </div>
+
+    <aside class="dr-preflight" aria-labelledby="dr-preflight-title" data-preflight>
+      <div class="dr-preflight__pad" aria-hidden="true">
+        <svg class="dr-star dr-star--near" viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false">{{ draw(star, {"K": "dr-px-ink", "Y": "dr-px-sun"}) }}</svg>
+        <svg class="dr-star dr-star--far" viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false">{{ draw(star, {"K": "dr-px-ink", "Y": "dr-px-sun"}) }}</svg>
+        {% include "rocket/mascot.html" %}
+      </div>
+      <h2 id="dr-preflight-title">Pre-flight checklist</h2>
+      <p class="dr-preflight__intro">
+        Seven things a fresh project needs before its first run. Each one
+        opens its step in the development guide.
+      </p>
+      <ol class="dr-preflight__checks">
+        {%- for anchor, label in preflight %}
+        <li>
+          <input type="checkbox" id="dr-check-{{ loop.index }}" aria-labelledby="dr-check-{{ loop.index }}-label" data-preflight-check="{{ anchor }}">
+          <a id="dr-check-{{ loop.index }}-label" href="{{ pathto('development') }}#{{ anchor }}">{{ label }}</a>
+        </li>
+        {%- endfor %}
+      </ol>
+      <div class="dr-preflight__footer" data-preflight-footer hidden>
+        <div class="dr-preflight__gauge" aria-hidden="true">
+          {%- for step in preflight %}<span></span>{% endfor -%}
+        </div>
+        <p class="dr-preflight__status" role="status" data-preflight-status>0 of {{ preflight|length }} done</p>
+        <button class="dr-preflight__reset" type="button" data-preflight-reset hidden>Start over</button>
+        <a class="dr-button dr-preflight__go" href="{{ pathto('development') }}#running-the-project" data-preflight-go hidden>Run the project</a>
+      </div>
+    </aside>
+  </section>
+
+  <section class="dr-manuals" aria-labelledby="dr-manuals-title">
+    <h2 id="dr-manuals-title">Find your way around</h2>
+    <div class="dr-manuals__grid">
+      <a class="dr-card dr-card--half" href="{{ pathto('getting-started') }}">
+        {{ icon("terminal", "sun") }}
+        <span class="dr-card__title">Getting started</span>
+        <span class="dr-card__text">Install the CLI, generate a project and see what lands on disk.</span>
+      </a>
+      <a class="dr-card dr-card--half" href="{{ pathto('initial-project-structure') }}">
+        {{ icon("folder", "sky") }}
+        <span class="dr-card__title">Initial project structure</span>
+        <span class="dr-card__text">The files and folders a generated project starts with.</span>
+      </a>
+      <a class="dr-card dr-card--third" href="{{ pathto('development') }}">
+        {{ icon("wrench", "mint") }}
+        <span class="dr-card__title">Development</span>
+        <span class="dr-card__text">Requirements, Docker services, Stripe, Sign in with Google and Tailwind, step by step.</span>
+      </a>
+      <a class="dr-card dr-card--wide" href="{{ pathto('components') }}">
+        {{ icon("blocks", "flame") }}
+        <span class="dr-card__title">UI components</span>
+        <span class="dr-card__text">
+          Twenty components, each a single Django template you own. Six ship
+          with a new project and the rest are one command away.
+        </span>
+        <code class="dr-card__command"><span aria-hidden="true">$ </span>djangorocket add dialog table toast</code>
+      </a>
+      <a class="dr-card dr-card--strip" href="{{ pathto('changelog') }}">
+        {{ icon("log", "paper") }}
+        <span class="dr-card__title">Changelog</span>
+        <span class="dr-card__text">What changed in each release. These docs describe v{{ release }}.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="dr-onboard" aria-labelledby="dr-onboard-title">
+    <h2 id="dr-onboard-title">What a new project comes with</h2>
+    {#- No class on the <dl>: Furo indents the <dd> of any list that has one. #}
+    <dl>
+      <div>
+        <dt>Accounts</dt>
+        <dd>A custom user model with login, registration, and account, email and security settings pages.</dd>
+      </div>
+      <div>
+        <dt>Billing</dt>
+        <dd>Stripe subscriptions with checkout, cancel and reactivate flows and a webhook endpoint.</dd>
+      </div>
+      <div>
+        <dt>Styling</dt>
+        <dd>Templates built with Tailwind CSS, and a kit of UI components to compose pages from.</dd>
+      </div>
+      <div>
+        <dt>API</dt>
+        <dd>A REST API with token and API-key authentication, on Django REST framework.</dd>
+      </div>
+      <div>
+        <dt>Search and background work</dt>
+        <dd>Search backed by OpenSearch, and background tasks with Celery on Redis.</dd>
+      </div>
+      <div>
+        <dt>Local services</dt>
+        <dd>Postgres and Redis defined in <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>.</dd>
+      </div>
+    </dl>
+  </section>
+
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ super() }}
+<script defer src="{{ pathto('_static/js/preflight.js', 1) }}"></script>
+{% endblock %}

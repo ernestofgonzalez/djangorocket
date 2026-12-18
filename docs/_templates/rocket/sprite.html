@@ -1,0 +1,29 @@
+{#- Pixel art, drawn from text.
+
+    A sprite is a list of rows; each character is one pixel and "." is an
+    empty one. ``inks`` says which CSS class each character paints with, so
+    the stylesheet decides the colours and they follow the colour scheme. To
+    change a drawing, edit its rows: keep every row of a sprite the same
+    length.
+
+    Runs of the same character become one <rect>, which keeps the markup
+    small. Put the result inside an <svg> whose viewBox is the sprite's size
+    in pixels, with shape-rendering="crispEdges", and size that <svg> to a
+    whole number of CSS pixels per sprite pixel or the edges go soft. -#}
+{% macro draw(rows, inks) -%}
+  {%- for row in rows -%}
+    {%- set y = loop.index0 -%}
+    {%- set run = namespace(ch=".", n=0) -%}
+    {%- for ch in (row ~ "|") -%}
+      {%- if ch == run.ch -%}
+        {%- set run.n = run.n + 1 -%}
+      {%- else -%}
+        {%- if run.ch != "." and run.n -%}
+          <rect class="{{ inks[run.ch] }}" x="{{ loop.index0 - run.n }}" y="{{ y }}" width="{{ run.n }}" height="1"/>
+        {%- endif -%}
+        {%- set run.ch = ch -%}
+        {%- set run.n = 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endmacro %}

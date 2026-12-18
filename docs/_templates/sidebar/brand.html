@@ -1,0 +1,36 @@
+{#- The sidebar's brand block, in place of Furo's: the mark, the name and the
+    release being documented. The mark is a 16 by 16 sprite, drawn inline so
+    it can be styled; _static/img/favicon.svg is the same drawing with its
+    colours written in, so change the two together.
+
+    D tile edge, O tile, K outline, W hull, Y yellow. -#}
+{% from "rocket/sprite.html" import draw %}
+{%- set inks = {
+  "D": "dr-px-flame-deep", "O": "dr-px-flame", "K": "dr-px-ink",
+  "W": "dr-px-hull", "Y": "dr-px-sun",
+} -%}
+{%- set mark = [
+  "..DDDDDDDDDDDD..",
+  ".DOOOOOOOOOOOOD.",
+  "DOOOOOOKKOOOOOOD",
+  "DOOOOOKWWKOOOOOD",
+  "DOOOOKWWWWKOOOOD",
+  "DOOOOKWKKWKOOOOD",
+  "DOOOOKWKKWKOOOOD",
+  "DOOOOKWWWWKOOOOD",
+  "DOOOKKWWWWKKOOOD",
+  "DOOKYKWWWWKYKOOD",
+  "DOOKYKKKKKKYKOOD",
+  "DOOKKOKYYKOKKOOD",
+  "DOOOOOOKKOOOOOOD",
+  "DOOOOOOOOOOOOOOD",
+  ".DOOOOOOOOOOOOD.",
+  "..DDDDDDDDDDDD..",
+] -%}
+<a class="sidebar-brand dr-brand" href="{{ pathto(master_doc) }}">
+  <svg class="dr-brand__mark" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true" focusable="false">{{ draw(mark, inks) }}</svg>
+  <span class="dr-brand__text">
+    <span class="sidebar-brand-text">{{ project }}</span>
+    <span class="dr-brand__version">v{{ release }}</span>
+  </span>
+</a>

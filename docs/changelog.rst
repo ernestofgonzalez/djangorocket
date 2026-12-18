@@ -9,6 +9,7 @@ Changelog
 Unreleased
 ----------
 
+* Changed the documentation site to a new look and gave it a home page with a pre-flight checklist. What the home page used to say is now :doc:`Getting started <getting-started>`
 * Changed the landing page of a generated project to showcase the UI kit: it is built from ``card``, ``button``, ``badge``, ``input``, ``switch`` and ``alert``, shows how to add and customize the rest, and links to the new :doc:`UI components <components>` guide
 * Added those six components to every generated project, pre-installed in ``src/templates/components/ui/``, so the landing page renders with no ``add`` step
 * Added a :doc:`UI components <components>` page to the documentation, covering what ships, ``djangorocket add``, using a component in a template, theming and editing

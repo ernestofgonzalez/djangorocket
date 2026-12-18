@@ -1,0 +1,62 @@
+{#- The rocket that stands on the home page's checklist: 23 pixels wide, 27
+    tall, with a flame of 7 more below that stays unlit until the list is
+    done. The flame has two frames, and the stylesheet flips between them.
+    Decorative: the checklist says in words whatever the rocket shows.
+
+    K outline, O flame orange, W hull, B glass, G steel, Y yellow. -#}
+{% from "rocket/sprite.html" import draw %}
+{%- set inks = {
+  "K": "dr-px-ink", "O": "dr-px-flame", "W": "dr-px-hull",
+  "B": "dr-px-glass", "G": "dr-px-steel", "Y": "dr-px-sun",
+} -%}
+{%- set body = [
+  "...........K...........",
+  "..........KOK..........",
+  ".........KOOOK.........",
+  "........KOOOOOK........",
+  "........KOOOOOK........",
+  ".......KOOOOOOOK.......",
+  "......KOOOOOOOOOK......",
+  "......KOOOOOOOOOK......",
+  ".....KKKKKKKKKKKKK.....",
+  ".....KWWWWWWWWWWWK.....",
+  ".....KWWKKKKKKKWWK.....",
+  ".....KWKBBBBBBBKWK.....",
+  ".....KWKBBKBKBBKWK.....",
+  ".....KWKBBKBKBBKWK.....",
+  ".....KWKBBBBBBBKWK.....",
+  ".....KWKBKBBBKBKWK.....",
+  ".....KWKBBKKKBBKWK.....",
+  ".....KWKBBBBBBBKWK.....",
+  ".....KWWKKKKKKKWWK.....",
+  "....KKWWWWWWWWWWWKK....",
+  "...KOKWWWWWWWWWWWKOK...",
+  "..KOOKKKKKKKKKKKKKOOK..",
+  ".KOOOKWWWWWWWWWWWKOOOK.",
+  "KOOOOKWWWWWWWWWWWKOOOOK",
+  "KOOOKKKKKKKKKKKKKKKOOOK",
+  "KOOK..KGGGGGGGGGK..KOOK",
+  "KKK...KKKKKKKKKKK...KKK",
+] -%}
+{%- set flame_tall = [
+  ".......KOOOOOOOK.......",
+  ".......KOYYYYYOK.......",
+  "........KOYYYOK........",
+  "........KOYYYOK........",
+  ".........KOYOK.........",
+  "..........KOK..........",
+  "...........K...........",
+] -%}
+{%- set flame_short = [
+  ".......KOOOOOOOK.......",
+  "........KOYYYOK........",
+  "........KOYYYOK........",
+  ".........KOYOK.........",
+  "..........KOK..........",
+  "...........K...........",
+] -%}
+<svg class="dr-rocket" viewBox="0 0 23 34" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  <g class="dr-rocket__flame dr-rocket__flame--tall" transform="translate(0 27)">{{ draw(flame_tall, inks) }}</g>
+  <g class="dr-rocket__flame dr-rocket__flame--short" transform="translate(0 27)">{{ draw(flame_short, inks) }}</g>
+  <g>{{ draw(body, inks) }}</g>
+</svg>
