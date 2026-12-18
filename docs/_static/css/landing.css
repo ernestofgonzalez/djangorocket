@@ -1,8 +1,12 @@
 /* The documentation's home page (_templates/landing.html).
 
-   Loaded on that page only, after rocket.css, whose tokens and .dr-button it
-   uses. The page is one container: its layout answers to the width the page
-   actually gets, whether or not the sidebar is taking its share. */
+   Loaded on that page only, after rocket.css, whose tokens, frames, sprite
+   inks and .dr-button it uses. The page is one container: its layout answers
+   to the width the page actually gets, whether or not the sidebar is taking
+   its share.
+
+   Everything that moves here moves in steps, the way a sprite does: no
+   easing, a handful of frames. */
 
 /* Furo sizes the text column for reading. The home page is for choosing. */
 .content:has(.dr-landing) {
@@ -39,7 +43,6 @@
 }
 
 .dr-landing h2 {
-  font-size: 1.75rem;
   margin: 0 0 1.25rem;
 }
 
@@ -56,13 +59,18 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
 }
 
+/* Three screen pixels to the font pixel; four where there is room. */
 .dr-hero h1 {
-  font-size: clamp(2.5rem, 7.2cqi, 4rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: calc(3 * var(--dr-j10));
+  line-height: 3.375rem;
   margin: 0 0 1.25rem;
-  max-width: 12em;
+}
+
+@container dr-landing (min-width: 62rem) {
+  .dr-hero h1 {
+    font-size: calc(4 * var(--dr-j10));
+    line-height: 4.5rem;
+  }
 }
 
 .dr-hero__lede {
@@ -73,7 +81,7 @@
 }
 
 .dr-landing .dr-hero__terminal {
-  margin: 2.6rem 0 0;
+  margin: 2.75rem var(--dr-u) 0;
   max-width: 26rem;
 }
 
@@ -90,35 +98,36 @@
 .dr-landing .dr-hero__note {
   color: var(--dr-muted);
   font-size: 0.875rem;
-  margin-top: 0.75rem;
+  margin-top: 0.875rem;
 }
 
 .dr-landing .dr-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
-  margin-top: 1.75rem;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
 }
 
 /* Pre-flight checklist ---------------------------------------------------
-   The card is the launch pad: the rocket stands on its top edge. */
+   The card is the launch pad: the rocket stands on its top edge. --_px is
+   one pixel of the rocket's drawing. */
 
 .dr-preflight {
-  --_rocket: 6.25rem;
+  --_px: 4px;
+  --_e: var(--dr-line-strong);
 
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line-strong);
-  border-radius: 14px;
-  margin-top: calc(var(--_rocket) * 0.98 + 0.5rem);
+  box-shadow: var(--dr-frame);
+  margin: calc(27 * var(--_px) + 0.75rem) var(--dr-u) var(--dr-u);
   padding: 1.4rem 1.4rem 1.25rem;
   position: relative;
 }
 
 .dr-landing .dr-preflight h2 {
-  font-size: 1.3125rem;
+  font: 400 var(--dr-j15) / 1.9375rem var(--dr-pixel-fine);
   margin: 0 0 0.4rem;
   /* Clear of the flame, which hangs into this corner once it is lit. */
-  padding-right: calc(var(--_rocket) * 0.62);
+  padding-right: calc(16 * var(--_px));
 }
 
 .dr-landing .dr-preflight__intro {
@@ -127,127 +136,169 @@
   line-height: 1.5;
 }
 
+/* The rocket's drawing is 23 pixels wide and its fins end 27 pixels down;
+   the 7 rows below that are the flame, which hangs over the card and stays
+   unlit until the checklist is done. */
 .dr-preflight__pad {
   pointer-events: none;
   position: absolute;
-  right: 1.1rem;
-  /* The fins end 98% of the rocket's width below its tip; the flame hangs
-     lower still, over the card, and stays unlit until the checklist is done. */
-  top: calc(var(--_rocket) * -0.98 - 1.5px);
-  width: var(--_rocket);
+  right: 1.25rem;
+  top: calc(-27 * var(--_px) - var(--dr-u));
+  width: calc(23 * var(--_px));
   z-index: 1;
 }
 
 .dr-rocket {
   display: block;
-  fill: none;
+  height: calc(34 * var(--_px));
   overflow: visible;
-  stroke: var(--dr-rocket-line, #1b2a21);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 6;
-  width: 100%;
-}
-
-.dr-rocket__hull {
-  fill: #fffdf5;
-}
-
-.dr-rocket__nose,
-.dr-rocket__fin,
-.dr-rocket__fire {
-  fill: var(--dr-flame);
-}
-
-.dr-rocket__spark {
-  fill: var(--dr-sun);
-  stroke-width: 4;
-}
-
-.dr-rocket__nozzle {
-  fill: #6d786b;
-}
-
-.dr-rocket__port {
-  fill: #bfe1f2;
-}
-
-.dr-rocket__eye {
-  fill: var(--dr-rocket-line, #1b2a21);
-  stroke: none;
-}
-
-.dr-rocket__smile {
-  stroke-width: 4.5;
+  width: calc(23 * var(--_px));
 }
 
 .dr-rocket__flame {
   opacity: 0;
-  transform: scale(0.3);
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.dr-preflight.is-go .dr-rocket__flame {
-  opacity: 1;
-  transform: scale(1);
+/* Two stars keep the rocket company. They blink once it is flying. */
+.dr-star {
+  position: absolute;
+}
+
+.dr-star--near {
+  height: 21px;
+  left: -42px;
+  top: 12px;
+  width: 21px;
+}
+
+.dr-star--far {
+  height: 14px;
+  left: -84px;
+  top: 56px;
+  width: 14px;
 }
 
 /* Done: a rumble, a launch out of the top of the window, and back to hover
-   over the pad for as long as the list stays complete. */
+   over the pad for as long as the list stays complete. The flame flickers
+   between its two frames. */
 .dr-preflight.is-go .dr-rocket {
   animation:
-    dr-liftoff 1.5s cubic-bezier(0.6, 0, 0.9, 0.4) forwards,
-    dr-return 0.7s 1.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards,
-    dr-hover 2.2s 2.4s ease-in-out infinite alternate;
+    dr-rumble 0.48s steps(1, end),
+    dr-liftoff 0.96s 0.48s steps(1, end) forwards,
+    dr-return 0.6s 1.7s steps(1, end) forwards,
+    dr-hover 0.9s 2.3s steps(1, end) infinite;
+}
+
+.dr-preflight.is-go .dr-rocket__flame--tall {
+  animation: dr-blink 0.24s steps(1, end) infinite;
+  opacity: 1;
+}
+
+.dr-preflight.is-go .dr-rocket__flame--short {
+  animation: dr-blink 0.24s -0.12s steps(1, end) infinite;
+}
+
+.dr-preflight.is-go .dr-star--near {
+  animation: dr-blink 1.2s steps(1, end) infinite;
+}
+
+.dr-preflight.is-go .dr-star--far {
+  animation: dr-blink 1.2s -0.6s steps(1, end) infinite;
 }
 
 /* Arriving with the list already complete skips the launch. */
 .dr-preflight.is-go.is-settled .dr-rocket {
-  animation: dr-hover 2.2s ease-in-out infinite alternate;
+  animation: dr-hover 0.9s steps(1, end) infinite;
 }
 
-@keyframes dr-liftoff {
+@keyframes dr-blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes dr-rumble {
   0%,
-  10%,
-  20%,
-  30% {
-    transform: translate(1.5px, 0);
+  50% {
+    transform: translateX(var(--dr-u));
   }
 
-  5%,
-  15%,
+  25%,
+  75% {
+    transform: translateX(calc(-1 * var(--dr-u)));
+  }
+}
+
+/* Eight frames, each further than the last. */
+@keyframes dr-liftoff {
+  0% {
+    transform: translateY(0);
+  }
+
+  12.5% {
+    transform: translateY(-2vh);
+  }
+
   25% {
-    transform: translate(-1.5px, 0);
+    transform: translateY(-8vh);
   }
 
-  36% {
-    transform: translate(0, 0);
+  37.5% {
+    transform: translateY(-17vh);
   }
 
+  50% {
+    transform: translateY(-30vh);
+  }
+
+  62.5% {
+    transform: translateY(-47vh);
+  }
+
+  75% {
+    transform: translateY(-68vh);
+  }
+
+  87.5%,
   100% {
-    transform: translate(0, -120vh);
+    transform: translateY(-120vh);
   }
 }
 
 @keyframes dr-return {
-  from {
+  0% {
     transform: translateY(-120vh);
   }
 
-  to {
-    transform: translateY(-1.1rem);
+  20% {
+    transform: translateY(-50vh);
+  }
+
+  40% {
+    transform: translateY(-20vh);
+  }
+
+  60% {
+    transform: translateY(-7vh);
+  }
+
+  80%,
+  100% {
+    transform: translateY(calc(-5 * var(--_px)));
   }
 }
 
 @keyframes dr-hover {
-  from {
-    transform: translateY(-1.1rem);
+  0% {
+    transform: translateY(calc(-5 * var(--_px)));
   }
 
-  to {
-    transform: translateY(-1.5rem);
+  50% {
+    transform: translateY(calc(-4 * var(--_px)));
   }
 }
 
@@ -259,58 +310,40 @@
 
 .dr-landing .dr-preflight__checks li {
   align-items: center;
-  border-top: 1.5px dashed var(--dr-line);
+  background: var(--dr-dots);
   display: flex;
   gap: 0.75rem;
   margin: 0;
-  padding: 0.55rem 0;
+  padding: 0.625rem 0 0.5rem;
 }
 
 .dr-preflight__checks input {
-  appearance: none;
-  background: var(--dr-canvas);
-  border: 1.5px solid var(--dr-line-strong);
-  border-radius: var(--dr-radius-small);
-  box-shadow: 0 2px 0 0 var(--dr-line-strong);
-  cursor: pointer;
-  display: grid;
-  flex: none;
-  height: 1.35rem;
-  margin: 0 0 2px;
-  place-content: center;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-  width: 1.35rem;
-}
+  --_e: var(--dr-line-strong);
+  --_lip: 2px;
 
-.dr-preflight__checks input::after {
-  border: solid var(--dr-on-flame);
-  border-width: 0 2.5px 2.5px 0;
-  content: "";
-  height: 0.62rem;
-  opacity: 0;
-  transform: translateY(-1px) rotate(45deg) scale(0.4);
-  transition: opacity 0.1s ease, transform 0.15s cubic-bezier(0.3, 1.8, 0.5, 1);
-  width: 0.32rem;
+  appearance: none;
+  background: var(--dr-canvas) center / 16px 12px no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
+  cursor: pointer;
+  flex: none;
+  height: 1.25rem;
+  margin: var(--dr-u) var(--dr-u) calc(var(--dr-u) + 2px);
+  width: 1.25rem;
 }
 
 .dr-preflight__checks input:active {
-  box-shadow: 0 0 0 0 var(--dr-line-strong);
+  --_lip: 0px;
   transform: translateY(2px);
 }
 
+/* The tick is a sprite too: 8 pixels by 6, at two screen pixels each. */
 .dr-preflight__checks input:checked {
-  background: var(--dr-flame);
-  border-color: var(--dr-flame-deep);
-  box-shadow: 0 2px 0 0 var(--dr-flame-deep);
-}
+  --_e: var(--dr-flame-deep);
 
-.dr-preflight__checks input:checked:active {
-  box-shadow: 0 0 0 0 var(--dr-flame-deep);
-}
-
-.dr-preflight__checks input:checked::after {
-  opacity: 1;
-  transform: translateY(-1px) rotate(45deg) scale(1);
+  background-color: var(--dr-flame);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6' shape-rendering='crispEdges' fill='%231b2a21'%3E%3Crect x='7' y='0' width='1' height='1'/%3E%3Crect x='6' y='1' width='2' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='2' height='1'/%3E%3Crect x='0' y='3' width='2' height='1'/%3E%3Crect x='4' y='3' width='2' height='1'/%3E%3Crect x='1' y='4' width='4' height='1'/%3E%3Crect x='2' y='5' width='2' height='1'/%3E%3C/svg%3E");
 }
 
 .dr-landing .dr-preflight__checks a {
@@ -332,35 +365,36 @@
 
 .dr-preflight__footer {
   align-items: center;
-  border-top: 1.5px dashed var(--dr-line);
+  background: var(--dr-dots);
   display: grid;
   gap: 0.6rem 1rem;
   grid-template-columns: 1fr auto;
-  padding-top: 0.9rem;
+  padding-top: 1rem;
 }
 
 .dr-preflight__footer[hidden] {
   display: none;
 }
 
+/* A fuel gauge of seven cells. */
 .dr-preflight__gauge {
   display: flex;
-  gap: 4px;
+  gap: calc(3 * var(--dr-u));
   grid-column: 1 / -1;
+  padding: var(--dr-u);
 }
 
 .dr-preflight__gauge span {
   background: var(--dr-sunken);
-  border: 1.5px solid var(--dr-line);
-  border-radius: 4px;
+  box-shadow: var(--dr-frame);
   flex: 1;
-  height: 0.6rem;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  height: 0.5rem;
 }
 
 .dr-preflight__gauge span.is-on {
+  --_e: var(--dr-flame-deep);
+
   background: var(--dr-flame);
-  border-color: var(--dr-flame-deep);
 }
 
 .dr-landing .dr-preflight__status {
@@ -374,7 +408,6 @@
 .dr-landing a.dr-preflight__go {
   grid-column: 1 / -1;
   justify-content: center;
-  margin-bottom: var(--dr-lip);
 }
 
 .dr-landing a.dr-preflight__go[hidden] {
@@ -406,35 +439,37 @@
 
 .dr-manuals__grid {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.25rem;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0 var(--dr-u);
 }
 
 .dr-landing a.dr-card {
+  --_e: var(--dr-line-strong);
+  --_lip: var(--dr-lip);
+
   align-content: start;
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line-strong);
-  border-radius: 12px;
-  box-shadow: 0 4px 0 0 var(--dr-line-strong);
+  box-shadow: var(--dr-frame);
   color: var(--dr-body);
   display: grid;
   font-weight: 400;
-  gap: 0.35rem;
+  gap: 0.25rem;
   grid-column: span 6;
+  margin-bottom: var(--dr-lip);
   padding: 1.25rem;
   text-decoration: none;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
 .dr-landing a.dr-card:hover {
-  box-shadow: 0 5px 0 0 var(--dr-line-strong);
+  --_lip: calc(var(--dr-lip) + var(--dr-u));
   color: var(--dr-body);
-  transform: translateY(-1px);
+  transform: translateY(calc(-1 * var(--dr-u)));
 }
 
 .dr-landing a.dr-card:active {
-  box-shadow: 0 0 0 0 var(--dr-line-strong);
-  transform: translateY(4px);
+  --_lip: 0px;
+  transform: translateY(var(--dr-lip));
 }
 
 .dr-landing a.dr-card--half {
@@ -456,61 +491,60 @@
   padding: 0.9rem 1.25rem;
 }
 
+/* A 12 by 12 sprite at three screen pixels each, on a tile. */
 .dr-card__icon {
+  --_e: var(--dr-line-strong);
+
   background: var(--dr-sunken);
-  border: 1.5px solid var(--dr-line-strong);
-  border-radius: var(--dr-radius);
+  box-shadow: var(--dr-frame);
   color: var(--dr-ink);
   display: grid;
-  height: 2.5rem;
-  margin-bottom: 0.6rem;
+  height: 2.75rem;
+  margin: var(--dr-u) var(--dr-u) 0.75rem;
   place-content: center;
-  width: 2.5rem;
+  width: 2.75rem;
 }
 
 .dr-card--strip .dr-card__icon {
-  margin-bottom: 0;
+  margin-bottom: var(--dr-u);
 }
 
 .dr-card__icon svg {
-  fill: none;
-  height: 1.4rem;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-  width: 1.4rem;
+  display: block;
+  height: 36px;
+  width: 36px;
 }
 
 .dr-card__icon--sun {
+  --_e: #b98700;
+
   background: var(--dr-sun);
-  border-color: #b98700;
   color: #1b2a21;
 }
 
 .dr-card__icon--flame {
+  --_e: var(--dr-flame-deep);
+
   background: var(--dr-flame);
-  border-color: var(--dr-flame-deep);
   color: #1b2a21;
 }
 
 .dr-card__icon--sky {
+  --_e: var(--dr-note);
+
   background: var(--dr-note-soft);
-  border-color: var(--dr-note);
 }
 
 .dr-card__icon--mint {
+  --_e: var(--dr-tip);
+
   background: var(--dr-tip-soft);
-  border-color: var(--dr-tip);
 }
 
 .dr-card__title {
   color: var(--dr-ink);
-  font-family: var(--font-stack--headings);
-  font-size: 1.25rem;
-  font-weight: 750;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  font: 400 var(--dr-j15) / 1.9375rem var(--dr-pixel-fine);
+  -webkit-font-smoothing: none;
 }
 
 .dr-card:hover .dr-card__title {
@@ -524,7 +558,6 @@
 
 .dr-card__command {
   background: var(--dr-sunken);
-  border-radius: var(--dr-radius-small);
   color: var(--dr-ink);
   font-family: var(--font-stack--monospace);
   font-size: 0.8125rem;
@@ -552,17 +585,15 @@
 }
 
 .dr-onboard dl > div {
-  border-top: 2px dashed var(--dr-line);
-  padding: 1rem 0 1.4rem;
+  background: var(--dr-dots);
+  padding: 0.875rem 0 1.4rem;
 }
 
 .dr-landing .dr-onboard dt {
   color: var(--dr-ink);
-  font-family: var(--font-stack--headings);
-  font-size: 1.0625rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-  margin: 0 0 0.3rem;
+  font: 400 var(--dr-j15) / 1.9375rem var(--dr-pixel-fine);
+  -webkit-font-smoothing: none;
+  margin: 0 0 0.2rem;
 }
 
 .dr-onboard dd {
@@ -620,25 +651,23 @@
 }
 
 /* Reduced motion: the flame still lights and the rocket still rises, without
-   the flight in between. */
+   the flight, the flicker or the blinking. */
 @media (prefers-reduced-motion: reduce) {
   .dr-preflight.is-go .dr-rocket,
   .dr-preflight.is-go.is-settled .dr-rocket {
     animation: none;
-    transform: translateY(-1.1rem);
+    transform: translateY(calc(-4 * var(--_px)));
   }
 
-  .dr-rocket__flame,
-  .dr-landing a.dr-card,
-  .dr-preflight__checks input,
-  .dr-preflight__checks input::after,
-  .dr-preflight__gauge span {
-    transition: none;
+  .dr-preflight.is-go .dr-rocket__flame--tall,
+  .dr-preflight.is-go .dr-rocket__flame--short,
+  .dr-preflight.is-go .dr-star {
+    animation: none;
   }
 }
 
 @media print {
   .dr-landing a.dr-card {
-    box-shadow: none;
+    --_lip: 0px;
   }
 }

@@ -3,36 +3,54 @@
    Furo keeps doing the structural work: the sidebar, search, the light/dark
    switch, the mobile drawers. This file changes what it looks like.
 
-   The idea in one line: a warm sheet of paper, olive-black ink, and one hot
-   colour, kept for the things you can press. Anything that presses has a
-   lip under it that it sinks into. Everything else is flat, with a hairline.
+   The idea in one line: an 8-bit game's interface on a warm sheet of paper.
+   Headings are set in a pixel face, at sizes that keep every font pixel a
+   whole number of screen pixels. Nothing has a round corner: a frame is one
+   interface pixel thick with its corner pixel left out. Anything you can
+   press stands on a lip of its own darker shade and sinks into it. Running
+   text and code stay smooth, because they are for reading.
 
    1. Fonts
    2. Tokens (--dr-*), light then dark
    3. Furo's variables, pointed at the tokens
-   4. Type
-   5. Links, selection, focus
-   6. Buttons
-   7. Sidebar
-   8. On-this-page list
-   9. Code
-  10. Notes and other labelled boxes
-  11. Tables, lists, rules
-  12. Page chrome: icons, pagination, footer, back to top
-  13. Search results
-  14. Print and reduced motion
+   4. Frames
+   5. Type
+   6. Links, selection, focus
+   7. Buttons
+   8. Sprites
+   9. Sidebar
+  10. On-this-page list
+  11. Code
+  12. Notes and other labelled boxes
+  13. Tables, lists, rules
+  14. Page chrome: icons, pagination, footer, back to top
+  15. Search results
+  16. Print and reduced motion
 */
 
 /* 1. Fonts ---------------------------------------------------------------
-   All three are under the SIL Open Font License; the licence texts sit beside
-   the files. Served from here so a reader's browser calls nobody else. */
+   All under the SIL Open Font License; the licence texts sit beside the
+   files. Served from here so a reader's browser calls nobody else.
+
+   Jersey 10 and Jersey 15 are one design drawn on two grids: capitals are 10
+   pixels tall in the first and 15 in the second. The coarse one is for big
+   headings, the fine one for small ones. They block rather than swap while
+   loading: a fallback face is so much wider that the page would jump. */
 
 @font-face {
-  font-family: "Bricolage Grotesque";
+  font-family: "Jersey 10";
   font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("../fonts/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/jersey-10-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Jersey 15";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/jersey-15-latin-400-normal.woff2") format("woff2");
 }
 
 @font-face {
@@ -83,8 +101,8 @@ body {
   --dr-ink: #1b2a21; /* headings and anything that must be read first */
   --dr-body: #36423a; /* running text */
   --dr-muted: #586357; /* captions, secondary labels */
-  --dr-line: #c4c5b1; /* hairlines */
-  --dr-line-strong: #82856f; /* edges of things that press: 3:1 on the page */
+  --dr-line: #c4c5b1; /* frames of things that do not press */
+  --dr-line-strong: #82856f; /* frames of things that do: 3:1 on the page */
 
   --dr-flame: #ff6a1f; /* the one hot colour */
   --dr-flame-deep: #c2440a; /* its lip */
@@ -103,10 +121,20 @@ body {
   --dr-danger: #b02a52;
   --dr-danger-soft: #f6d9de;
 
-  --dr-radius: 8px;
-  --dr-radius-small: 5px;
-  --dr-lip: 3px;
   --dr-focus: #1d5bb0;
+
+  /* One pixel of the interface, and how far a pressable thing stands up. */
+  --dr-u: 2px;
+  --dr-lip: 4px;
+
+  /* The pixel faces, and the size at which one font pixel is one CSS pixel:
+     Jersey 10 has 18 2/3 pixels to the em, Jersey 15 has 27. Multiply for
+     bigger pixels, never by a fraction. In rem, so a reader's own text size
+     still applies. */
+  --dr-pixel: "Jersey 10", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --dr-pixel-fine: "Jersey 15", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --dr-j10: 1.1666667rem;
+  --dr-j15: 1.6875rem;
 }
 
 @media not print {
@@ -155,7 +183,7 @@ body {
 
       --dr-flame: #ff7b36;
       --dr-flame-deep: #b8440f;
-    --dr-hot: #ff9a5c;
+      --dr-hot: #ff9a5c;
       --dr-on-flame: #1b2a21;
       --dr-link: #6bd9a8;
       --dr-sun: #ffc93c;
@@ -183,7 +211,7 @@ body {
 
 body:is(body, [data-theme]) {
   --font-stack: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-stack--headings: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-stack--headings: var(--dr-pixel);
   --font-stack--monospace: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   --color-foreground-primary: var(--dr-ink);
@@ -260,13 +288,49 @@ body:is(body, [data-theme]) {
   --admonition-font-size: 0.9375rem;
   --admonition-title-font-size: 0.8125rem;
   --sidebar-item-font-size: 0.9375rem;
-  --sidebar-caption-font-size: 0.8125rem;
   --toc-font-size: 0.8125rem;
-  --toc-title-font-size: 0.8125rem;
   --code-font-size: 0.875rem;
 }
 
-/* 4. Type ---------------------------------------------------------------- */
+/* 4. Frames ----------------------------------------------------------------
+   A frame is not a border. It is the element's own box plus one interface
+   pixel of shadow on each side, which leaves the four corner pixels empty:
+   the stepped corner of a sprite. Three knobs, set on the element itself:
+
+     --_e    the frame's colour
+     --_u    its thickness (defaults to one interface pixel)
+     --_lip  how far the element stands off the page (0 for flat things)
+
+   and then `box-shadow: var(--dr-frame)`. The frame is drawn outside the
+   box, so leave it one pixel of room on every side.
+
+   The knobs are reset on every element, so none is inherited by accident
+   from a framed thing that contains another. */
+
+*,
+::before,
+::after {
+  --_e: var(--dr-line);
+  --_u: var(--dr-u);
+  --_lip: 0px;
+  --dr-frame:
+    0 calc(-1 * var(--_u)) 0 0 var(--_e),
+    calc(-1 * var(--_u)) 0 0 0 var(--_e),
+    var(--_u) 0 0 0 var(--_e),
+    calc(-1 * var(--_u)) var(--_lip) 0 0 var(--_e),
+    var(--_u) var(--_lip) 0 0 var(--_e),
+    0 calc(var(--_u) + var(--_lip)) 0 0 var(--_e);
+}
+
+/* A dotted rule one interface pixel tall, and a two-row checkerboard for the
+   heavier breaks. Both are backgrounds, so they stay on the pixel grid where
+   a dashed border would not. */
+body {
+  --dr-dots: linear-gradient(90deg, var(--dr-line-strong) 50%, transparent 0) top left / calc(2 * var(--dr-u)) var(--dr-u) repeat-x;
+  --dr-dither: repeating-conic-gradient(var(--dr-line-strong) 0 25%, transparent 0 50%) top left / calc(2 * var(--dr-u)) calc(2 * var(--dr-u)) repeat-x;
+}
+
+/* 5. Type ---------------------------------------------------------------- */
 
 body {
   -webkit-font-smoothing: antialiased;
@@ -283,6 +347,8 @@ article dd {
   text-wrap: pretty;
 }
 
+/* Pixel type: one weight, no tracking, no smoothing, and a line height that
+   is a whole number of pixels. */
 h1,
 h2,
 h3,
@@ -290,51 +356,40 @@ h4,
 h5,
 h6 {
   color: var(--dr-ink);
-  font-family: var(--font-stack--headings);
-  font-optical-sizing: auto;
+  font-family: var(--dr-pixel);
+  font-synthesis: none;
+  font-weight: 400;
+  letter-spacing: 0;
+  -webkit-font-smoothing: none;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: 2.75rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
+  font-size: calc(3 * var(--dr-j10));
+  line-height: 3.375rem;
   margin-bottom: 1.25rem;
 }
 
 h2 {
-  font-size: 1.75rem;
-  font-weight: 750;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-size: calc(2 * var(--dr-j10));
+  line-height: 2.5rem;
   margin-top: 3rem;
   margin-bottom: 0.75rem;
 }
 
 h3 {
-  font-size: 1.3125rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
+  font-family: var(--dr-pixel-fine);
+  font-size: var(--dr-j15);
+  line-height: 1.9375rem;
   margin-top: 2.25rem;
 }
 
 h4,
 h5,
 h6 {
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-
-@media (max-width: 46em) {
-  h1 {
-    font-size: 2.125rem;
-  }
-
-  h2 {
-    font-size: 1.5rem;
-  }
+  font-family: var(--dr-pixel-fine);
+  font-size: var(--dr-j15);
+  line-height: 1.9375rem;
 }
 
 article strong,
@@ -346,8 +401,6 @@ article b {
 /* The "#" beside a heading: quiet until its heading is hovered, then hot. */
 a.headerlink {
   color: var(--dr-line-strong);
-  font-family: var(--font-stack--monospace);
-  font-weight: 500;
   margin-left: 0.35em;
 }
 
@@ -356,17 +409,12 @@ a.headerlink:focus-visible {
   color: var(--dr-hot);
 }
 
-/* 5. Links, selection, focus --------------------------------------------- */
+/* 6. Links, selection, focus --------------------------------------------- */
 
 article a:not(.headerlink) {
   font-weight: 500;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.2em;
-  transition: color 0.12s ease, text-decoration-color 0.12s ease;
-}
-
-article a:not(.headerlink):hover {
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--dr-u);
+  text-underline-offset: 0.22em;
 }
 
 ::selection {
@@ -375,118 +423,128 @@ article a:not(.headerlink):hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--dr-focus);
-  outline-offset: 2px;
-  border-radius: var(--dr-radius-small);
+  outline: var(--dr-u) solid var(--dr-focus);
+  outline-offset: calc(2 * var(--dr-u));
 }
 
-/* 6. Buttons --------------------------------------------------------------
-   The one place the look shows off. A button stands on a lip of its own
-   darker shade, rises a pixel when the pointer arrives and sinks flush when
-   pressed. Use .dr-button on an <a> or a <button>; add --primary for the one
-   action a page most wants taken. */
+/* 7. Buttons --------------------------------------------------------------
+   Use .dr-button on an <a> or a <button>; add --primary for the one action a
+   page most wants taken. It rises a pixel when the pointer arrives and sinks
+   flush when pressed, in one step each: no easing, as on a sprite sheet. */
 
 .dr-button,
 article a.dr-button {
   --_face: var(--dr-paper);
-  --_edge: var(--dr-line-strong);
+  --_e: var(--dr-line-strong);
+  --_lip: var(--dr-lip);
   --_text: var(--dr-ink);
 
   align-items: center;
   background: var(--_face);
-  border: 1.5px solid var(--_edge);
-  border-radius: var(--dr-radius);
-  box-shadow: 0 var(--dr-lip) 0 0 var(--_edge);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
   color: var(--_text);
   cursor: pointer;
   display: inline-flex;
-  font: 650 0.9375rem/1.2 var(--font-stack);
+  font: 400 var(--dr-j15) / 1 var(--dr-pixel-fine);
+  -webkit-font-smoothing: none;
   gap: 0.5rem;
-  padding: 0.7rem 1.1rem;
+  margin: var(--dr-u) var(--dr-u) calc(var(--dr-u) + var(--dr-lip));
+  padding: 0.4375rem 1rem 0.5625rem;
   text-decoration: none;
-  transform: translateY(0);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
   user-select: none;
 }
 
 .dr-button:hover,
 article a.dr-button:hover {
-  box-shadow: 0 calc(var(--dr-lip) + 1px) 0 0 var(--_edge);
+  --_lip: calc(var(--dr-lip) + var(--dr-u));
   color: var(--_text);
-  transform: translateY(-1px);
+  transform: translateY(calc(-1 * var(--dr-u)));
 }
 
 .dr-button:active,
 article a.dr-button:active {
-  box-shadow: 0 0 0 0 var(--_edge);
+  --_lip: 0px;
   transform: translateY(var(--dr-lip));
 }
 
 .dr-button--primary,
 article a.dr-button--primary {
   --_face: var(--dr-flame);
-  --_edge: var(--dr-flame-deep);
+  --_e: var(--dr-flame-deep);
   --_text: var(--dr-on-flame);
 }
 
-/* 7. Sidebar ---------------------------------------------------------------- */
+/* 8. Sprites -----------------------------------------------------------------
+   The inks the drawings under _templates/ paint with (see
+   _templates/rocket/sprite.html). The outline stays dark in both schemes:
+   it is part of the drawing, not of the page. */
+
+.dr-px-ink {
+  fill: #1b2a21;
+}
+
+.dr-px-hull {
+  fill: #fffdf5;
+}
+
+.dr-px-glass {
+  fill: #bfe1f2;
+}
+
+.dr-px-steel {
+  fill: #6d786b;
+}
+
+.dr-px-flame {
+  fill: var(--dr-flame);
+}
+
+.dr-px-flame-deep {
+  fill: var(--dr-flame-deep);
+}
+
+.dr-px-sun {
+  fill: var(--dr-sun);
+}
+
+.dr-px-current {
+  fill: currentColor;
+}
+
+/* 9. Sidebar ---------------------------------------------------------------- */
+
+.sidebar-drawer {
+  border-right-width: var(--dr-u);
+}
 
 .dr-brand {
   align-items: center;
   flex-direction: row;
-  gap: 0.7rem;
+  gap: 0.75rem;
   padding: 1.25rem 1rem 0.75rem;
 }
 
 .dr-brand__mark {
   flex: none;
-  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
+/* The mark hops, one pixel row, when the brand is pointed at. */
 .dr-brand:hover .dr-brand__mark {
-  transform: rotate(-8deg) translateY(-2px);
-}
-
-.dr-brand__tile {
-  fill: var(--dr-flame);
-  stroke: var(--dr-flame-deep);
-  stroke-width: 4;
-}
-
-.dr-brand__rocket {
-  fill: none;
-  stroke: #1b2a21;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 15;
-}
-
-.dr-brand__hull {
-  fill: #fffdf5;
-}
-
-.dr-brand__trim {
-  fill: #ffc93c;
-}
-
-.dr-brand__port {
-  fill: #1b2a21;
-  stroke: none;
+  transform: translateY(calc(-1 * var(--dr-u)));
 }
 
 .dr-brand__text {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.125rem;
   min-width: 0;
 }
 
 .dr-brand .sidebar-brand-text {
-  font-family: var(--font-stack--headings);
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font: 400 var(--dr-j15) / 1 var(--dr-pixel-fine);
+  -webkit-font-smoothing: none;
   margin: 0;
 }
 
@@ -499,7 +557,7 @@ article a.dr-button--primary {
 
 .sidebar-search-container {
   background: transparent;
-  margin: 0.5rem 0.75rem 0;
+  margin: 0.625rem 0.875rem 0;
 }
 
 .sidebar-search-container::before {
@@ -509,9 +567,12 @@ article a.dr-button--primary {
 }
 
 .sidebar-search {
+  --_e: var(--dr-line-strong);
+
   background: var(--color-sidebar-search-background);
-  border: 1.5px solid var(--color-sidebar-search-border);
-  border-radius: var(--dr-radius);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
   color: var(--dr-ink);
   font-family: var(--font-stack);
   padding-left: 2.2rem;
@@ -523,20 +584,21 @@ article a.dr-button--primary {
 }
 
 .sidebar-search:focus {
-  outline: 2px solid var(--dr-focus);
-  outline-offset: 1px;
+  outline: var(--dr-u) solid var(--dr-focus);
+  outline-offset: calc(2 * var(--dr-u));
 }
 
 .sidebar-tree {
   margin-top: 1rem;
-  padding: 0 0.5rem;
+  padding: 0 0.625rem;
 }
 
 /* Sentence case, the way the page titles are written. */
 .sidebar-tree .caption,
 .sidebar-tree :not(.caption) > .caption-text {
   color: var(--dr-muted);
-  font-weight: 600;
+  font: 400 var(--dr-j10) / 1.25rem var(--dr-pixel);
+  -webkit-font-smoothing: none;
   letter-spacing: 0;
   margin-top: 1.25rem;
   padding: 0.35rem 0.6rem;
@@ -544,43 +606,42 @@ article a.dr-button--primary {
 }
 
 .sidebar-tree .reference {
-  border: 1.5px solid transparent;
-  border-radius: var(--dr-radius);
   font-weight: 500;
-  margin: 1px 0;
-  padding: 0.5rem 0.6rem;
-  transition: color 0.12s ease;
+  margin: var(--dr-u) 0 calc(var(--dr-u) + 2px);
+  padding: 0.4375rem 0.6rem;
 }
 
 .sidebar-tree .reference:hover {
   color: var(--dr-hot);
 }
 
-/* The page you are on is the pressed key in the row. */
+/* The page you are on is the raised key in the row. */
 .sidebar-tree .current-page > .reference {
+  --_e: var(--dr-line-strong);
+  --_lip: 2px;
+
   background: var(--dr-paper);
-  border-color: var(--dr-line-strong);
-  box-shadow: 0 2px 0 0 var(--dr-line-strong);
+  box-shadow: var(--dr-frame);
   color: var(--dr-ink);
   font-weight: 650;
 }
 
-/* 8. On-this-page list ------------------------------------------------------- */
+/* 10. On-this-page list ------------------------------------------------------ */
 
 .toc-title {
-  font-family: var(--font-stack--headings);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font: 400 var(--dr-j10) / 1.25rem var(--dr-pixel);
+  -webkit-font-smoothing: none;
   text-transform: none;
 }
 
 .toc-tree {
+  border-left-width: var(--dr-u);
   line-height: 1.35;
 }
 
-/* A flame-coloured tick beside the section in view. */
+/* A flame-coloured block beside the section in view. */
 .toc-tree li.scroll-current > .reference {
-  box-shadow: -4px 0 0 0 var(--dr-canvas), -7px 0 0 0 var(--dr-flame);
+  box-shadow: -4px 0 0 0 var(--dr-canvas), -8px 0 0 0 var(--dr-flame);
   font-weight: 600;
 }
 
@@ -588,15 +649,15 @@ article a.dr-button--primary {
   color: var(--dr-hot);
 }
 
-/* 9. Code --------------------------------------------------------------------
-   A sample sits on paper inside a hairline, and says what it is on a tab at
-   its top-left corner. Notes (section 10) carry the same tab. */
+/* 11. Code --------------------------------------------------------------------
+   A sample sits on paper inside a frame, and says what it is on a tab at
+   its top-left corner. Notes (section 12) carry the same tab. */
 
 code.literal,
 article code.docutils.literal {
   background: var(--dr-sunken);
   border: 0;
-  border-radius: var(--dr-radius-small);
+  border-radius: 0;
   color: var(--dr-ink);
   font-size: 0.875em;
   padding: 0.12em 0.36em;
@@ -617,8 +678,9 @@ article div[class*="highlight-"] {
 
 .highlight {
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line);
-  border-radius: var(--dr-radius);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
 }
 
 .highlight pre {
@@ -645,7 +707,7 @@ div[class*="highlight-"]:is(
     .highlight-ini,
     .highlight-sql
   ) {
-  margin-top: 2.1rem;
+  margin-top: 2.25rem;
 }
 
 div[class*="highlight-"]:is(
@@ -667,16 +729,15 @@ div[class*="highlight-"]:is(
     .highlight-sql
   )::before {
   background: var(--dr-sunken);
-  border: 1.5px solid var(--dr-line);
-  border-radius: var(--dr-radius-small);
+  box-shadow: var(--dr-frame);
   color: var(--dr-body);
   content: var(--dr-kind);
-  font: 600 0.75rem/1 var(--font-stack);
-  left: 0.8rem;
-  padding: 0.3rem 0.5rem;
+  font: 400 var(--dr-j10) / 1.25rem var(--dr-pixel);
+  -webkit-font-smoothing: none;
+  left: 0.75rem;
+  padding: 0 0.5rem;
   position: absolute;
-  top: 0;
-  transform: translateY(-55%);
+  top: -0.75rem;
   z-index: 1;
 }
 
@@ -731,20 +792,23 @@ div[class*="highlight-"]:is(
 
 /* The copy button is a small key in the corner of the sample. */
 .highlight button.copybtn {
+  --_e: var(--dr-line-strong);
+  --_lip: 2px;
+
   align-items: center;
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line-strong);
-  border-radius: var(--dr-radius-small);
-  box-shadow: 0 2px 0 0 var(--dr-line-strong);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
   color: var(--dr-body);
   display: flex;
-  height: 1.9rem;
+  height: 1.75rem;
   justify-content: center;
   padding: 0;
-  right: 0.5rem;
-  top: 0.5rem;
-  transition: opacity 0.15s ease, transform 0.08s ease, box-shadow 0.08s ease;
-  width: 1.9rem;
+  right: 0.625rem;
+  top: 0.625rem;
+  transition: opacity 0.15s ease;
+  width: 1.75rem;
 }
 
 .highlight button.copybtn:hover {
@@ -753,20 +817,19 @@ div[class*="highlight-"]:is(
 }
 
 .highlight button.copybtn:active {
-  box-shadow: 0 0 0 0 var(--dr-line-strong);
+  --_lip: 0px;
   transform: translateY(2px);
 }
 
 /* The extension removes the outline, which leaves keyboard users guessing. */
 .highlight button.copybtn:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--dr-focus);
-  outline-offset: 2px;
+  outline: var(--dr-u) solid var(--dr-focus);
+  outline-offset: calc(2 * var(--dr-u));
 }
 
 .highlight button.copybtn.success {
-  border-color: var(--dr-tip);
-  box-shadow: 0 2px 0 0 var(--dr-tip);
+  --_e: var(--dr-tip);
   color: var(--dr-tip);
 }
 
@@ -784,32 +847,36 @@ div[class*="highlight-"]:is(
 }
 
 kbd:not(.compound) {
+  --_e: var(--dr-line-strong);
+  --_lip: 2px;
+
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line-strong);
-  border-radius: var(--dr-radius-small);
-  box-shadow: 0 2px 0 0 var(--dr-line-strong);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
   color: var(--dr-ink);
   font-family: var(--font-stack--monospace);
+  margin: 0 var(--dr-u);
   padding: 0.1em 0.4em;
 }
 
-/* 10. Notes and other labelled boxes ------------------------------------- */
-
-/* The doubled class is deliberate, here and below: Furo styles each kind of
+/* 12. Notes and other labelled boxes -------------------------------------
+   The doubled class is deliberate, here and below: Furo styles each kind of
    note with two- and three-class selectors, and these have to outrank them. */
+
 .admonition.admonition,
 .topic {
   --_accent: var(--dr-note);
   --_soft: var(--dr-note-soft);
 
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line);
-  border-radius: var(--dr-radius);
-  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
   color: var(--dr-body);
-  margin: 2.1rem 0 1.5rem;
+  margin: 2.25rem 0 1.5rem;
   overflow: visible;
-  padding: 1.1rem 1.1rem 0.9rem;
+  padding: 1.25rem 1.1rem 0.9rem;
   position: relative;
 }
 
@@ -826,30 +893,31 @@ kbd:not(.compound) {
 /* The title is a tab on the box's top edge, in the colour of its kind. */
 .admonition.admonition > p.admonition-title,
 .topic > p.topic-title {
+  --_e: var(--_accent);
+
   align-items: center;
   background: var(--_soft);
-  border: 1.5px solid var(--_accent);
-  border-radius: var(--dr-radius-small);
+  box-shadow: var(--dr-frame);
   color: var(--dr-ink);
   display: inline-flex;
-  font: 650 0.75rem/1 var(--font-stack);
+  font: 400 var(--dr-j10) / 1.25rem var(--dr-pixel);
+  -webkit-font-smoothing: none;
   gap: 0.35rem;
-  left: 0.8rem;
+  left: 0.75rem;
   margin: 0;
-  padding: 0.3rem 0.55rem 0.3rem 0.45rem;
+  padding: 0 0.5rem 0 0.4rem;
   position: absolute;
-  top: 0;
-  transform: translateY(-55%);
+  top: -0.75rem;
 }
 
 .admonition.admonition > p.admonition-title::before,
 .topic > p.topic-title::before {
   background-color: var(--_accent);
   flex: none;
-  height: 0.85rem;
+  height: 0.8rem;
   left: auto;
   position: static;
-  width: 0.85rem;
+  width: 0.8rem;
 }
 
 .admonition.note,
@@ -888,40 +956,46 @@ div.versionadded,
 div.versionchanged,
 div.deprecated,
 div.versionremoved {
-  border-left-width: 3px;
+  border-left-width: 4px;
   border-radius: 0;
 }
 
 blockquote {
   background: transparent;
-  border-left: 3px solid var(--dr-sun);
+  border-left: 4px solid var(--dr-sun);
   color: var(--dr-body);
   margin-left: 0;
   margin-right: 0;
   padding: 0.25rem 1.1rem;
 }
 
-/* 11. Tables, lists, rules ------------------------------------------------ */
+/* 13. Tables, lists, rules ------------------------------------------------ */
 
-/* Furo leaves room around a table for a shadow this one does not cast. */
+/* Furo scrolls a wide table inside this wrapper, which would clip the
+   table's frame. The wrapper is let out by one interface pixel on each side
+   and padded by the same, so the frame has room and the table still lines
+   up with the text. */
 [role="main"] .table-wrapper.container {
-  padding: 0 0 0.75rem;
+  box-sizing: border-box;
+  margin-left: calc(-1 * var(--dr-u));
+  margin-right: calc(-1 * var(--dr-u));
+  padding: var(--dr-u) var(--dr-u) 0.75rem;
+  width: calc(100% + 2 * var(--dr-u));
 }
 
 table.docutils {
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line);
+  border: 0;
   border-collapse: separate;
-  border-radius: var(--dr-radius);
+  border-radius: 0;
   border-spacing: 0;
-  box-shadow: none;
-  overflow: hidden;
+  box-shadow: var(--dr-frame);
 }
 
 table.docutils th,
 table.docutils td {
   border: 0;
-  border-bottom: 1px solid var(--dr-line);
+  border-bottom: var(--dr-u) solid var(--dr-line);
   padding: 0.65rem 0.9rem;
   vertical-align: top;
 }
@@ -941,8 +1015,11 @@ table.docutils td code.literal {
   white-space: nowrap;
 }
 
-article ul > li::marker {
+/* Square bullets, in the hot colour. */
+article ul:not(.simple):not([class]) > li::marker,
+article ul.simple > li::marker {
   color: var(--dr-hot);
+  content: "\25AA\2002";
 }
 
 article ol > li::marker {
@@ -952,26 +1029,21 @@ article ol > li::marker {
 }
 
 hr.docutils {
-  background: none;
+  background: var(--dr-dither);
   border: 0;
-  border-top: 2px dashed var(--dr-line);
-  height: 0;
+  height: calc(2 * var(--dr-u));
   margin: 2.5rem 0;
 }
 
-/* 12. Page chrome ------------------------------------------------------------ */
+/* 14. Page chrome ------------------------------------------------------------ */
 
-.mobile-header .brand {
-  font-family: var(--font-stack--headings);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+.mobile-header {
+  border-bottom-width: var(--dr-u);
 }
 
-.content-icon-container .theme-toggle,
-.content-icon-container .toc-overlay-icon .icon,
-.content-icon-container .edit-this-page,
-.content-icon-container .view-this-page {
-  border-radius: var(--dr-radius-small);
+.mobile-header .brand {
+  font: 400 var(--dr-j15) / 1 var(--dr-pixel-fine);
+  -webkit-font-smoothing: none;
 }
 
 .theme-toggle svg,
@@ -986,26 +1058,28 @@ hr.docutils {
 /* Previous and next are two keys at the foot of the page. */
 .related-pages {
   gap: 1rem;
+  padding: 0 var(--dr-u);
 }
 
 .related-pages a {
+  --_e: var(--dr-line-strong);
+  --_lip: var(--dr-lip);
+
   background: var(--dr-paper);
-  border: 1.5px solid var(--dr-line-strong);
-  border-radius: var(--dr-radius);
-  box-shadow: 0 var(--dr-lip) 0 0 var(--dr-line-strong);
+  box-shadow: var(--dr-frame);
   box-sizing: border-box;
+  margin-bottom: calc(var(--dr-u) + var(--dr-lip));
   max-width: calc(50% - 0.5rem);
-  padding: 0.75rem 1rem;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  padding: 0.6rem 1rem 0.7rem;
 }
 
 .related-pages a:hover {
-  box-shadow: 0 calc(var(--dr-lip) + 1px) 0 0 var(--dr-line-strong);
-  transform: translateY(-1px);
+  --_lip: calc(var(--dr-lip) + var(--dr-u));
+  transform: translateY(calc(-1 * var(--dr-u)));
 }
 
 .related-pages a:active {
-  box-shadow: 0 0 0 0 var(--dr-line-strong);
+  --_lip: 0px;
   transform: translateY(var(--dr-lip));
 }
 
@@ -1016,10 +1090,8 @@ hr.docutils {
 
 .related-pages a .page-info .title {
   color: var(--dr-ink);
-  font-family: var(--font-stack--headings);
-  font-size: 1.125rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
+  font: 400 var(--dr-j15) / 1.9375rem var(--dr-pixel-fine);
+  -webkit-font-smoothing: none;
 }
 
 .related-pages a:hover .page-info .title {
@@ -1046,12 +1118,13 @@ footer {
 }
 
 .bottom-of-page {
-  border-top: 2px dashed var(--dr-line);
+  background: var(--dr-dither);
+  border-top: 0;
   color: var(--dr-muted);
   font-size: 0.8125rem;
   line-height: 1.6;
   margin-top: 2rem;
-  padding-top: 1rem;
+  padding-top: 1.25rem;
 }
 
 .bottom-of-page a {
@@ -1077,12 +1150,15 @@ footer {
 
 a.back-to-top.muted-link,
 a.back-to-top.muted-link:hover {
+  --_e: var(--dr-ink);
+
   background: var(--dr-ink);
-  border-radius: 999px;
-  box-shadow: none;
+  border-radius: 0;
+  box-shadow: var(--dr-frame);
   color: var(--dr-canvas);
-  font-weight: 600;
-  padding: 0.5rem 0.9rem 0.5rem 0.6rem;
+  font: 400 var(--dr-j10) / 1.25rem var(--dr-pixel);
+  -webkit-font-smoothing: none;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
 }
 
 .back-to-top svg {
@@ -1093,19 +1169,19 @@ a.back-to-top.muted-link:hover {
   margin-left: 0.3rem;
 }
 
-/* 13. Search results ----------------------------------------------------------- */
+/* 15. Search results ----------------------------------------------------------- */
 
 #search-results .search li {
-  border-bottom: 2px dashed var(--dr-line);
-  border-top: 0;
+  background: var(--dr-dots);
+  background-position: bottom left;
+  border: 0;
   padding: 1rem 0;
 }
 
 #search-results .search li > a:first-child {
   color: var(--dr-ink);
-  font-family: var(--font-stack--headings);
-  font-size: 1.125rem;
-  font-weight: 750;
+  font: 400 var(--dr-j15) / 1.9375rem var(--dr-pixel-fine);
+  -webkit-font-smoothing: none;
 }
 
 #search-results .context {
@@ -1113,24 +1189,16 @@ a.back-to-top.muted-link:hover {
 }
 
 span.highlighted {
-  border-radius: 3px;
   padding: 0 0.1em;
 }
 
-/* 14. Print and reduced motion ------------------------------------------------ */
-
-@media (prefers-reduced-motion: reduce) {
-  .dr-button,
-  .dr-brand__mark,
-  .related-pages a,
-  .highlight button.copybtn {
-    transition: none;
-  }
-}
+/* 16. Print and reduced motion ------------------------------------------------
+   Nothing in this file eases or loops, so there is nothing to switch off for
+   reduced motion; the home page's stylesheet handles its own. */
 
 @media print {
   .dr-button,
   .related-pages a {
-    box-shadow: none;
+    --_lip: 0px;
   }
 }

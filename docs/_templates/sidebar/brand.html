@@ -1,16 +1,34 @@
 {#- The sidebar's brand block, in place of Furo's: the mark, the name and the
-    release being documented. The mark is inline so it follows the colour scheme. -#}
+    release being documented. The mark is a 16 by 16 sprite, drawn inline so
+    it can be styled; _static/img/favicon.svg is the same drawing with its
+    colours written in, so change the two together.
+
+    D tile edge, O tile, K outline, W hull, Y yellow. -#}
+{% from "rocket/sprite.html" import draw %}
+{%- set inks = {
+  "D": "dr-px-flame-deep", "O": "dr-px-flame", "K": "dr-px-ink",
+  "W": "dr-px-hull", "Y": "dr-px-sun",
+} -%}
+{%- set mark = [
+  "..DDDDDDDDDDDD..",
+  ".DOOOOOOOOOOOOD.",
+  "DOOOOOOKKOOOOOOD",
+  "DOOOOOKWWKOOOOOD",
+  "DOOOOKWWWWKOOOOD",
+  "DOOOOKWKKWKOOOOD",
+  "DOOOOKWKKWKOOOOD",
+  "DOOOOKWWWWKOOOOD",
+  "DOOOKKWWWWKKOOOD",
+  "DOOKYKWWWWKYKOOD",
+  "DOOKYKKKKKKYKOOD",
+  "DOOKKOKYYKOKKOOD",
+  "DOOOOOOKKOOOOOOD",
+  "DOOOOOOOOOOOOOOD",
+  ".DOOOOOOOOOOOOD.",
+  "..DDDDDDDDDDDD..",
+] -%}
 <a class="sidebar-brand dr-brand" href="{{ pathto(master_doc) }}">
-  <svg class="dr-brand__mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" focusable="false">
-    <rect class="dr-brand__tile" x="3" y="3" width="58" height="58" rx="14"/>
-    <g class="dr-brand__rocket" transform="rotate(38 32 32) translate(13.5 7) scale(.185)">
-      <path class="dr-brand__trim" d="M56 128c-26 14-36 40-33 68l33-20z"/>
-      <path class="dr-brand__trim" d="M144 128c26 14 36 40 33 68l-33-20z"/>
-      <path class="dr-brand__hull" d="M100 14c34 28 46 72 46 118v46H54v-46c0-46 12-90 46-118z"/>
-      <circle class="dr-brand__port" cx="100" cy="104" r="22"/>
-      <path class="dr-brand__trim" d="M82 196c-4 18 8 26 18 44 10-18 22-26 18-44z"/>
-    </g>
-  </svg>
+  <svg class="dr-brand__mark" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true" focusable="false">{{ draw(mark, inks) }}</svg>
   <span class="dr-brand__text">
     <span class="sidebar-brand-text">{{ project }}</span>
     <span class="dr-brand__version">v{{ release }}</span>

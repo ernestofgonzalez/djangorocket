@@ -16,11 +16,13 @@ does not publish as pages:
 | Directory     | What it holds                                                                                  |
 | ------------- | ---------------------------------------------------------------------------------------------- |
 | `_static/`    | `css/rocket.css` (the theme, over Furo), `css/landing.css` and `js/preflight.js` (the home page), the fonts and the favicon. |
-| `_templates/` | `landing.html` (the home page), `page.html` (the footer), `sidebar/brand.html` and `rocket/mascot.html`. |
+| `_templates/` | `landing.html` (the home page), `page.html` (the footer), `sidebar/brand.html`, and under `rocket/` the mascot and the macro that draws every sprite from rows of text. |
 | `_ext/`       | `rocket_pygments.py`, the syntax colours for code samples.                                     |
 
-Colours, type and radii are custom properties at the top of `rocket.css`;
-change them there and every page follows. The home page is a template, not a
+Colours, type and the size of an interface pixel are custom properties at the
+top of `rocket.css`; change them there and every page follows. The drawings
+(rocket, brand mark, icons) are pixel art written as text in the templates: to
+change one, edit its rows. The home page is a template, not a
 page of prose: `index.rst` holds only the sidebar's toctrees and asks for
 `landing.html` with a `:template:` field. Why the site looks the way it does is
 in `decisions/2026-12-18-docs-site-has-its-own-playful-look.md`.

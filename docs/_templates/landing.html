@@ -16,6 +16,96 @@
   ("install-tailwind-dependencies", "Install Tailwind dependencies"),
 ] -%}
 
+{% from "rocket/sprite.html" import draw %}
+
+{#- The cards' icons: 12 by 12 sprites in one ink, which takes the card's
+    text colour. See rocket/sprite.html for how a sprite is written. -#}
+{%- set ink = {"K": "dr-px-current", "Y": "dr-px-sun"} -%}
+{%- set icons = {
+  "terminal": [
+    "............",
+    ".KKKKKKKKKK.",
+    ".K........K.",
+    ".K.K......K.",
+    ".K..K.....K.",
+    ".K...K....K.",
+    ".K..K.....K.",
+    ".K.K..KKK.K.",
+    ".K........K.",
+    ".KKKKKKKKKK.",
+    "............",
+    "............",
+  ],
+  "folder": [
+    "............",
+    ".KKKK.......",
+    ".K...K......",
+    ".K....KKKKK.",
+    ".K........K.",
+    ".K........K.",
+    ".K........K.",
+    ".K........K.",
+    ".K........K.",
+    ".KKKKKKKKKK.",
+    "............",
+    "............",
+  ],
+  "wrench": [
+    "............",
+    ".......KK...",
+    "......KK....",
+    "......KK..K.",
+    "......KKKKK.",
+    ".....KKKKK..",
+    "....KKK.....",
+    "...KKK......",
+    "..KKK.......",
+    ".KKK........",
+    ".KK.........",
+    "............",
+  ],
+  "blocks": [
+    "............",
+    ".KKKK...K...",
+    ".K..K...K...",
+    ".K..K.KKKKK.",
+    ".KKKK...K...",
+    "........K...",
+    ".KKKK.KKKK..",
+    ".K..K.K..K..",
+    ".K..K.K..K..",
+    ".KKKK.KKKK..",
+    "............",
+    "............",
+  ],
+  "log": [
+    "............",
+    "..KKKKKKKK..",
+    "..K......K..",
+    "..K.KKKK.K..",
+    "..K......K..",
+    "..K.KKKK.K..",
+    "..K......K..",
+    "..K.KK...K..",
+    "..K......K..",
+    "..K.K.KK.K..",
+    "..KK.K..KK..",
+    "............",
+  ],
+} -%}
+{%- set star = [
+  "...K...",
+  "..KYK..",
+  ".KKYKK.",
+  "KYYYYYK",
+  ".KKYKK.",
+  "..KYK..",
+  "...K...",
+] -%}
+{%- macro icon(name, tint) -%}
+<span class="dr-card__icon dr-card__icon--{{ tint }}"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">{{ draw(icons[name], ink) }}</svg></span>
+{%- endmacro %}
+
 {% block htmltitle %}<title>{{ project }} documentation</title>{% endblock %}
 
 {% block extra_styles %}
@@ -46,7 +136,9 @@
     </div>
 
     <aside class="dr-preflight" aria-labelledby="dr-preflight-title" data-preflight>
-      <div class="dr-preflight__pad">
+      <div class="dr-preflight__pad" aria-hidden="true">
+        <svg class="dr-star dr-star--near" viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false">{{ draw(star, {"K": "dr-px-ink", "Y": "dr-px-sun"}) }}</svg>
+        <svg class="dr-star dr-star--far" viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false">{{ draw(star, {"K": "dr-px-ink", "Y": "dr-px-sun"}) }}</svg>
         {% include "rocket/mascot.html" %}
       </div>
       <h2 id="dr-preflight-title">Pre-flight checklist</h2>
@@ -77,30 +169,22 @@
     <h2 id="dr-manuals-title">Find your way around</h2>
     <div class="dr-manuals__grid">
       <a class="dr-card dr-card--half" href="{{ pathto('getting-started') }}">
-        <span class="dr-card__icon dr-card__icon--sun">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M12.5 15H17"/></svg>
-        </span>
+        {{ icon("terminal", "sun") }}
         <span class="dr-card__title">Getting started</span>
         <span class="dr-card__text">Install the CLI, generate a project and see what lands on disk.</span>
       </a>
       <a class="dr-card dr-card--half" href="{{ pathto('initial-project-structure') }}">
-        <span class="dr-card__icon dr-card__icon--sky">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        </span>
+        {{ icon("folder", "sky") }}
         <span class="dr-card__title">Initial project structure</span>
         <span class="dr-card__text">The files and folders a generated project starts with.</span>
       </a>
       <a class="dr-card dr-card--third" href="{{ pathto('development') }}">
-        <span class="dr-card__icon dr-card__icon--mint">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17l3 3 5.3-5.3a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
-        </span>
+        {{ icon("wrench", "mint") }}
         <span class="dr-card__title">Development</span>
         <span class="dr-card__text">Requirements, Docker services, Stripe, Sign in with Google and Tailwind, step by step.</span>
       </a>
       <a class="dr-card dr-card--wide" href="{{ pathto('components') }}">
-        <span class="dr-card__icon dr-card__icon--flame">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M17 3.5v7M13.5 7h7"/></svg>
-        </span>
+        {{ icon("blocks", "flame") }}
         <span class="dr-card__title">UI components</span>
         <span class="dr-card__text">
           Twenty components, each a single Django template you own. Six ship
@@ -109,9 +193,7 @@
         <code class="dr-card__command"><span aria-hidden="true">$ </span>djangorocket add dialog table toast</code>
       </a>
       <a class="dr-card dr-card--strip" href="{{ pathto('changelog') }}">
-        <span class="dr-card__icon dr-card__icon--paper">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-2-2 2-2-2-2 2-3-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6"/></svg>
-        </span>
+        {{ icon("log", "paper") }}
         <span class="dr-card__title">Changelog</span>
         <span class="dr-card__text">What changed in each release. These docs describe v{{ release }}.</span>
       </a>
