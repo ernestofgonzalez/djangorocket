@@ -66,11 +66,9 @@
         <div class="dr-preflight__gauge" aria-hidden="true">
           {%- for step in preflight %}<span></span>{% endfor -%}
         </div>
-        <p class="dr-preflight__status" role="status">
-          <span data-preflight-status>0 of {{ preflight|length }} done</span>
-          <a class="dr-preflight__go" href="{{ pathto('development') }}#running-the-project" data-preflight-go hidden>Run the project</a>
-        </p>
+        <p class="dr-preflight__status" role="status" data-preflight-status>0 of {{ preflight|length }} done</p>
         <button class="dr-preflight__reset" type="button" data-preflight-reset hidden>Start over</button>
+        <a class="dr-button dr-preflight__go" href="{{ pathto('development') }}#running-the-project" data-preflight-go hidden>Run the project</a>
       </div>
     </aside>
   </section>

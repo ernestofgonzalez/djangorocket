@@ -369,8 +369,16 @@
   font-weight: 600;
 }
 
-.dr-preflight__go {
-  margin-left: 0.4rem;
+/* The way on, once the list is done. It gets a row of its own so the
+   line above never has to wrap. */
+.dr-landing a.dr-preflight__go {
+  grid-column: 1 / -1;
+  justify-content: center;
+  margin-bottom: var(--dr-lip);
+}
+
+.dr-landing a.dr-preflight__go[hidden] {
+  display: none;
 }
 
 .dr-preflight__reset {
