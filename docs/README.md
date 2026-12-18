@@ -4,10 +4,26 @@ Two halves, side by side, with different audiences.
 
 **Published documentation** — the Sphinx tree users read at
 [djangorocket.com](https://djangorocket.com): `conf.py`, `index.rst`,
-`development.rst`, `components.rst`, `initial-project-structure.rst`,
-`changelog.rst`, and `_build/`. Everything here is reStructuredText, built with
-`make -C docs html`, and published on every push to `main` by `.github/workflows/docs.yml`, which
-builds it and force-pushes the result to the `gh-pages` branch.
+`getting-started.rst`, `development.rst`, `components.rst`,
+`initial-project-structure.rst`, `changelog.rst`, and `_build/`. The pages are
+reStructuredText, built with `make -C docs html`, and published on every push to
+`main` by `.github/workflows/docs.yml`, which builds it and force-pushes the
+result to the `gh-pages` branch.
+
+The site's look lives beside the pages, in three directories Sphinx reads but
+does not publish as pages:
+
+| Directory     | What it holds                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `_static/`    | `css/rocket.css` (the theme, over Furo), `css/landing.css` and `js/preflight.js` (the home page), the fonts and the favicon. |
+| `_templates/` | `landing.html` (the home page), `page.html` (the footer), `sidebar/brand.html` and `rocket/mascot.html`. |
+| `_ext/`       | `rocket_pygments.py`, the syntax colours for code samples.                                     |
+
+Colours, type and radii are custom properties at the top of `rocket.css`;
+change them there and every page follows. The home page is a template, not a
+page of prose: `index.rst` holds only the sidebar's toctrees and asks for
+`landing.html` with a `:template:` field. Why the site looks the way it does is
+in `decisions/2026-12-18-docs-site-has-its-own-playful-look.md`.
 
 **Internal documentation** — the Markdown directories below, which are not part
 of the Sphinx build (`conf.py` excludes them) and are written for whoever, or

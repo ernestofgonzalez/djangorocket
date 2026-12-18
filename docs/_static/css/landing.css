@@ -1,0 +1,636 @@
+/* The documentation's home page (_templates/landing.html).
+
+   Loaded on that page only, after rocket.css, whose tokens and .dr-button it
+   uses. The page is one container: its layout answers to the width the page
+   actually gets, whether or not the sidebar is taking its share. */
+
+/* Furo sizes the text column for reading. The home page is for choosing. */
+.content:has(.dr-landing) {
+  width: min(100%, 64em);
+}
+
+.article-container:has(.dr-landing) {
+  position: relative;
+}
+
+/* The page's source is three toctrees. Nothing to view. */
+.article-container:has(.dr-landing) .view-this-page {
+  display: none;
+}
+
+.article-container:has(.dr-landing) .content-icon-container {
+  margin: 0;
+  position: absolute;
+  right: 0;
+  top: 1.25rem;
+  z-index: 2;
+}
+
+.dr-landing {
+  container: dr-landing / inline-size;
+  padding-top: 3.5rem;
+}
+
+/* Furo pads headings so the jumped-to highlight has room. Nothing here is
+   jumped to, and the padding would knock the headings off the left edge. */
+.dr-landing h1,
+.dr-landing h2 {
+  padding: 0;
+}
+
+.dr-landing h2 {
+  font-size: 1.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.dr-landing p {
+  margin: 0;
+}
+
+/* Hero ------------------------------------------------------------------- */
+
+.dr-hero {
+  align-items: start;
+  display: grid;
+  gap: 3rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+}
+
+.dr-hero h1 {
+  font-size: clamp(2.5rem, 7.2cqi, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0 0 1.25rem;
+  max-width: 12em;
+}
+
+.dr-hero__lede {
+  color: var(--dr-body);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  max-width: 34em;
+}
+
+.dr-landing .dr-hero__terminal {
+  margin: 2.6rem 0 0;
+  max-width: 26rem;
+}
+
+.dr-hero__terminal .highlight pre {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.dr-hero__terminal .gp {
+  color: var(--dr-muted);
+  user-select: none;
+}
+
+.dr-landing .dr-hero__note {
+  color: var(--dr-muted);
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+}
+
+.dr-landing .dr-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 1.75rem;
+}
+
+/* Pre-flight checklist ---------------------------------------------------
+   The card is the launch pad: the rocket stands on its top edge. */
+
+.dr-preflight {
+  --_rocket: 6.25rem;
+
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line-strong);
+  border-radius: 14px;
+  margin-top: calc(var(--_rocket) * 0.98 + 0.5rem);
+  padding: 1.4rem 1.4rem 1.25rem;
+  position: relative;
+}
+
+.dr-landing .dr-preflight h2 {
+  font-size: 1.3125rem;
+  margin: 0 0 0.4rem;
+  /* Clear of the flame, which hangs into this corner once it is lit. */
+  padding-right: calc(var(--_rocket) * 0.62);
+}
+
+.dr-landing .dr-preflight__intro {
+  color: var(--dr-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.dr-preflight__pad {
+  pointer-events: none;
+  position: absolute;
+  right: 1.1rem;
+  /* The fins end 98% of the rocket's width below its tip; the flame hangs
+     lower still, over the card, and stays unlit until the checklist is done. */
+  top: calc(var(--_rocket) * -0.98 - 1.5px);
+  width: var(--_rocket);
+  z-index: 1;
+}
+
+.dr-rocket {
+  display: block;
+  fill: none;
+  overflow: visible;
+  stroke: var(--dr-rocket-line, #1b2a21);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+  width: 100%;
+}
+
+.dr-rocket__hull {
+  fill: #fffdf5;
+}
+
+.dr-rocket__nose,
+.dr-rocket__fin,
+.dr-rocket__fire {
+  fill: var(--dr-flame);
+}
+
+.dr-rocket__spark {
+  fill: var(--dr-sun);
+  stroke-width: 4;
+}
+
+.dr-rocket__nozzle {
+  fill: #6d786b;
+}
+
+.dr-rocket__port {
+  fill: #bfe1f2;
+}
+
+.dr-rocket__eye {
+  fill: var(--dr-rocket-line, #1b2a21);
+  stroke: none;
+}
+
+.dr-rocket__smile {
+  stroke-width: 4.5;
+}
+
+.dr-rocket__flame {
+  opacity: 0;
+  transform: scale(0.3);
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.dr-preflight.is-go .dr-rocket__flame {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Done: a rumble, a launch out of the top of the window, and back to hover
+   over the pad for as long as the list stays complete. */
+.dr-preflight.is-go .dr-rocket {
+  animation:
+    dr-liftoff 1.5s cubic-bezier(0.6, 0, 0.9, 0.4) forwards,
+    dr-return 0.7s 1.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards,
+    dr-hover 2.2s 2.4s ease-in-out infinite alternate;
+}
+
+/* Arriving with the list already complete skips the launch. */
+.dr-preflight.is-go.is-settled .dr-rocket {
+  animation: dr-hover 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes dr-liftoff {
+  0%,
+  10%,
+  20%,
+  30% {
+    transform: translate(1.5px, 0);
+  }
+
+  5%,
+  15%,
+  25% {
+    transform: translate(-1.5px, 0);
+  }
+
+  36% {
+    transform: translate(0, 0);
+  }
+
+  100% {
+    transform: translate(0, -120vh);
+  }
+}
+
+@keyframes dr-return {
+  from {
+    transform: translateY(-120vh);
+  }
+
+  to {
+    transform: translateY(-1.1rem);
+  }
+}
+
+@keyframes dr-hover {
+  from {
+    transform: translateY(-1.1rem);
+  }
+
+  to {
+    transform: translateY(-1.5rem);
+  }
+}
+
+.dr-landing .dr-preflight__checks {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.dr-landing .dr-preflight__checks li {
+  align-items: center;
+  border-top: 1.5px dashed var(--dr-line);
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.55rem 0;
+}
+
+.dr-preflight__checks input {
+  appearance: none;
+  background: var(--dr-canvas);
+  border: 1.5px solid var(--dr-line-strong);
+  border-radius: var(--dr-radius-small);
+  box-shadow: 0 2px 0 0 var(--dr-line-strong);
+  cursor: pointer;
+  display: grid;
+  flex: none;
+  height: 1.35rem;
+  margin: 0 0 2px;
+  place-content: center;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  width: 1.35rem;
+}
+
+.dr-preflight__checks input::after {
+  border: solid var(--dr-on-flame);
+  border-width: 0 2.5px 2.5px 0;
+  content: "";
+  height: 0.62rem;
+  opacity: 0;
+  transform: translateY(-1px) rotate(45deg) scale(0.4);
+  transition: opacity 0.1s ease, transform 0.15s cubic-bezier(0.3, 1.8, 0.5, 1);
+  width: 0.32rem;
+}
+
+.dr-preflight__checks input:active {
+  box-shadow: 0 0 0 0 var(--dr-line-strong);
+  transform: translateY(2px);
+}
+
+.dr-preflight__checks input:checked {
+  background: var(--dr-flame);
+  border-color: var(--dr-flame-deep);
+  box-shadow: 0 2px 0 0 var(--dr-flame-deep);
+}
+
+.dr-preflight__checks input:checked:active {
+  box-shadow: 0 0 0 0 var(--dr-flame-deep);
+}
+
+.dr-preflight__checks input:checked::after {
+  opacity: 1;
+  transform: translateY(-1px) rotate(45deg) scale(1);
+}
+
+.dr-landing .dr-preflight__checks a {
+  color: var(--dr-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration-color: transparent;
+}
+
+.dr-landing .dr-preflight__checks a:hover {
+  color: var(--dr-hot);
+  text-decoration-color: var(--dr-flame);
+}
+
+.dr-landing .dr-preflight__checks input:checked + a {
+  color: var(--dr-muted);
+}
+
+.dr-preflight__footer {
+  align-items: center;
+  border-top: 1.5px dashed var(--dr-line);
+  display: grid;
+  gap: 0.6rem 1rem;
+  grid-template-columns: 1fr auto;
+  padding-top: 0.9rem;
+}
+
+.dr-preflight__footer[hidden] {
+  display: none;
+}
+
+.dr-preflight__gauge {
+  display: flex;
+  gap: 4px;
+  grid-column: 1 / -1;
+}
+
+.dr-preflight__gauge span {
+  background: var(--dr-sunken);
+  border: 1.5px solid var(--dr-line);
+  border-radius: 4px;
+  flex: 1;
+  height: 0.6rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dr-preflight__gauge span.is-on {
+  background: var(--dr-flame);
+  border-color: var(--dr-flame-deep);
+}
+
+.dr-landing .dr-preflight__status {
+  color: var(--dr-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dr-preflight__go {
+  margin-left: 0.4rem;
+}
+
+.dr-preflight__reset {
+  background: none;
+  border: 0;
+  color: var(--dr-muted);
+  cursor: pointer;
+  font: 500 0.8125rem/1.2 var(--font-stack);
+  padding: 0.25rem 0;
+  text-decoration: underline;
+  text-decoration-color: var(--dr-line-strong);
+  text-underline-offset: 0.2em;
+}
+
+.dr-preflight__reset:hover {
+  color: var(--dr-hot);
+}
+
+/* Manuals -----------------------------------------------------------------
+   Every card is a link, so every card has a lip. */
+
+.dr-manuals {
+  margin-top: 4.5rem;
+}
+
+.dr-manuals__grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.dr-landing a.dr-card {
+  align-content: start;
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 0 var(--dr-line-strong);
+  color: var(--dr-body);
+  display: grid;
+  font-weight: 400;
+  gap: 0.35rem;
+  grid-column: span 6;
+  padding: 1.25rem;
+  text-decoration: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.dr-landing a.dr-card:hover {
+  box-shadow: 0 5px 0 0 var(--dr-line-strong);
+  color: var(--dr-body);
+  transform: translateY(-1px);
+}
+
+.dr-landing a.dr-card:active {
+  box-shadow: 0 0 0 0 var(--dr-line-strong);
+  transform: translateY(4px);
+}
+
+.dr-landing a.dr-card--half {
+  grid-column: span 3;
+}
+
+.dr-landing a.dr-card--third {
+  grid-column: span 2;
+}
+
+.dr-landing a.dr-card--wide {
+  grid-column: span 4;
+}
+
+.dr-landing a.dr-card--strip {
+  align-items: center;
+  gap: 0.25rem 1rem;
+  grid-template-columns: auto auto 1fr;
+  padding: 0.9rem 1.25rem;
+}
+
+.dr-card__icon {
+  background: var(--dr-sunken);
+  border: 1.5px solid var(--dr-line-strong);
+  border-radius: var(--dr-radius);
+  color: var(--dr-ink);
+  display: grid;
+  height: 2.5rem;
+  margin-bottom: 0.6rem;
+  place-content: center;
+  width: 2.5rem;
+}
+
+.dr-card--strip .dr-card__icon {
+  margin-bottom: 0;
+}
+
+.dr-card__icon svg {
+  fill: none;
+  height: 1.4rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.4rem;
+}
+
+.dr-card__icon--sun {
+  background: var(--dr-sun);
+  border-color: #b98700;
+  color: #1b2a21;
+}
+
+.dr-card__icon--flame {
+  background: var(--dr-flame);
+  border-color: var(--dr-flame-deep);
+  color: #1b2a21;
+}
+
+.dr-card__icon--sky {
+  background: var(--dr-note-soft);
+  border-color: var(--dr-note);
+}
+
+.dr-card__icon--mint {
+  background: var(--dr-tip-soft);
+  border-color: var(--dr-tip);
+}
+
+.dr-card__title {
+  color: var(--dr-ink);
+  font-family: var(--font-stack--headings);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.dr-card:hover .dr-card__title {
+  color: var(--dr-hot);
+}
+
+.dr-card__text {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.dr-card__command {
+  background: var(--dr-sunken);
+  border-radius: var(--dr-radius-small);
+  color: var(--dr-ink);
+  font-family: var(--font-stack--monospace);
+  font-size: 0.8125rem;
+  justify-self: start;
+  margin-top: 0.6rem;
+  overflow-wrap: anywhere;
+  padding: 0.45rem 0.65rem;
+}
+
+.dr-card__command span {
+  color: var(--dr-muted);
+}
+
+/* What a new project comes with -------------------------------------------- */
+
+.dr-onboard {
+  margin-top: 4.5rem;
+}
+
+.dr-onboard dl {
+  display: grid;
+  gap: 0 2.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.dr-onboard dl > div {
+  border-top: 2px dashed var(--dr-line);
+  padding: 1rem 0 1.4rem;
+}
+
+.dr-landing .dr-onboard dt {
+  color: var(--dr-ink);
+  font-family: var(--font-stack--headings);
+  font-size: 1.0625rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.3rem;
+}
+
+.dr-onboard dd {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Narrower ------------------------------------------------------------------- */
+
+@container dr-landing (max-width: 52rem) {
+  .dr-hero {
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dr-preflight {
+    max-width: 30rem;
+  }
+
+  .dr-onboard dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container dr-landing (max-width: 38rem) {
+  .dr-landing a.dr-card--half,
+  .dr-landing a.dr-card--third,
+  .dr-landing a.dr-card--wide {
+    grid-column: span 6;
+  }
+
+  .dr-landing a.dr-card--strip {
+    grid-template-columns: auto 1fr;
+  }
+
+  .dr-card--strip .dr-card__text {
+    grid-column: 1 / -1;
+  }
+
+  .dr-onboard dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 46em) {
+  .dr-landing {
+    padding-top: 1.5rem;
+  }
+
+  .dr-manuals,
+  .dr-onboard {
+    margin-top: 3.5rem;
+  }
+}
+
+/* Reduced motion: the flame still lights and the rocket still rises, without
+   the flight in between. */
+@media (prefers-reduced-motion: reduce) {
+  .dr-preflight.is-go .dr-rocket,
+  .dr-preflight.is-go.is-settled .dr-rocket {
+    animation: none;
+    transform: translateY(-1.1rem);
+  }
+
+  .dr-rocket__flame,
+  .dr-landing a.dr-card,
+  .dr-preflight__checks input,
+  .dr-preflight__checks input::after,
+  .dr-preflight__gauge span {
+    transition: none;
+  }
+}
+
+@media print {
+  .dr-landing a.dr-card {
+    box-shadow: none;
+  }
+}

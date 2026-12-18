@@ -1,0 +1,1136 @@
+/* Django Rocket docs: the look, laid over Furo.
+
+   Furo keeps doing the structural work: the sidebar, search, the light/dark
+   switch, the mobile drawers. This file changes what it looks like.
+
+   The idea in one line: a warm sheet of paper, olive-black ink, and one hot
+   colour, kept for the things you can press. Anything that presses has a
+   lip under it that it sinks into. Everything else is flat, with a hairline.
+
+   1. Fonts
+   2. Tokens (--dr-*), light then dark
+   3. Furo's variables, pointed at the tokens
+   4. Type
+   5. Links, selection, focus
+   6. Buttons
+   7. Sidebar
+   8. On-this-page list
+   9. Code
+  10. Notes and other labelled boxes
+  11. Tables, lists, rules
+  12. Page chrome: icons, pagination, footer, back to top
+  13. Search results
+  14. Print and reduced motion
+*/
+
+/* 1. Fonts ---------------------------------------------------------------
+   All three are under the SIL Open Font License; the licence texts sit beside
+   the files. Served from here so a reader's browser calls nobody else. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist-latin-wght-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+}
+
+/* Box-drawing characters, for the directory trees. */
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/geist-mono-symbols2-wght-normal.woff2") format("woff2");
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+
+/* 2. Tokens --------------------------------------------------------------
+   The dark values appear twice because Furo has two ways into dark: the
+   reader chose it (data-theme="dark"), or left the switch on auto and their
+   system is dark. Keep the two blocks identical. The syntax colours in
+   _ext/rocket_pygments.py are drawn from the same palette. */
+
+body {
+  --dr-canvas: #ecebdf; /* the page */
+  --dr-well: #e3e2d3; /* the sidebar, a shade into the page */
+  --dr-paper: #faf9f1; /* anything laid on the page: cards, code, notes */
+  --dr-sunken: #dfdecf; /* pressed into the page: inline code, table heads */
+  --dr-ink: #1b2a21; /* headings and anything that must be read first */
+  --dr-body: #36423a; /* running text */
+  --dr-muted: #586357; /* captions, secondary labels */
+  --dr-line: #c4c5b1; /* hairlines */
+  --dr-line-strong: #82856f; /* edges of things that press: 3:1 on the page */
+
+  --dr-flame: #ff6a1f; /* the one hot colour */
+  --dr-flame-deep: #c2440a; /* its lip */
+  --dr-hot: #ad3908; /* the same heat as text: hovers, markers */
+  --dr-on-flame: #1b2a21;
+  --dr-link: #0a6847;
+  --dr-sun: #ffc93c;
+  --dr-mark: #ffe9a8; /* selection, the heading you jumped to */
+
+  --dr-note: #1d5bb0;
+  --dr-note-soft: #dbe7f5;
+  --dr-tip: #0a6847;
+  --dr-tip-soft: #d6eadd;
+  --dr-warn: #8a5a00;
+  --dr-warn-soft: #f9e7b6;
+  --dr-danger: #b02a52;
+  --dr-danger-soft: #f6d9de;
+
+  --dr-radius: 8px;
+  --dr-radius-small: 5px;
+  --dr-lip: 3px;
+  --dr-focus: #1d5bb0;
+}
+
+@media not print {
+  body[data-theme="dark"] {
+    --dr-canvas: #161b17;
+    --dr-well: #121612;
+    --dr-paper: #1f2620;
+    --dr-sunken: #111511;
+    --dr-ink: #f0efe3;
+    --dr-body: #cfd1c2;
+    --dr-muted: #979e8c;
+    --dr-line: #364037;
+    --dr-line-strong: #717c6a;
+
+    --dr-flame: #ff7b36;
+    --dr-flame-deep: #b8440f;
+    --dr-hot: #ff9a5c;
+    --dr-on-flame: #1b2a21;
+    --dr-link: #6bd9a8;
+    --dr-sun: #ffc93c;
+    --dr-mark: #4a3d10;
+
+    --dr-note: #8cc2ff;
+    --dr-note-soft: #1b2a3d;
+    --dr-tip: #7fe0b3;
+    --dr-tip-soft: #17302a;
+    --dr-warn: #ffd166;
+    --dr-warn-soft: #382d10;
+    --dr-danger: #ff8fab;
+    --dr-danger-soft: #3b1c26;
+
+    --dr-focus: #8cc2ff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) {
+      --dr-canvas: #161b17;
+      --dr-well: #121612;
+      --dr-paper: #1f2620;
+      --dr-sunken: #111511;
+      --dr-ink: #f0efe3;
+      --dr-body: #cfd1c2;
+      --dr-muted: #979e8c;
+      --dr-line: #364037;
+      --dr-line-strong: #717c6a;
+
+      --dr-flame: #ff7b36;
+      --dr-flame-deep: #b8440f;
+    --dr-hot: #ff9a5c;
+      --dr-on-flame: #1b2a21;
+      --dr-link: #6bd9a8;
+      --dr-sun: #ffc93c;
+      --dr-mark: #4a3d10;
+
+      --dr-note: #8cc2ff;
+      --dr-note-soft: #1b2a3d;
+      --dr-tip: #7fe0b3;
+      --dr-tip-soft: #17302a;
+      --dr-warn: #ffd166;
+      --dr-warn-soft: #382d10;
+      --dr-danger: #ff8fab;
+      --dr-danger-soft: #3b1c26;
+
+      --dr-focus: #8cc2ff;
+    }
+  }
+}
+
+/* 3. Furo's variables ----------------------------------------------------
+   Furo sets its dark colours on body[data-theme="dark"], which outranks a
+   plain `body`. `:is(body, [data-theme])` always matches and carries the
+   weight of its heaviest argument, so this one block wins in both schemes
+   and the mapping is written once. */
+
+body:is(body, [data-theme]) {
+  --font-stack: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-stack--headings: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-stack--monospace: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --color-foreground-primary: var(--dr-ink);
+  --color-foreground-secondary: var(--dr-body);
+  --color-foreground-muted: var(--dr-muted);
+  --color-foreground-border: var(--dr-line-strong);
+
+  --color-background-primary: var(--dr-canvas);
+  --color-background-secondary: var(--dr-well);
+  --color-background-hover: var(--dr-sunken);
+  --color-background-hover--transparent: transparent;
+  --color-background-border: var(--dr-line);
+  --color-background-item: var(--dr-line-strong);
+
+  --color-content-foreground: var(--dr-body);
+
+  --color-brand-primary: var(--dr-ink);
+  --color-brand-content: var(--dr-link);
+  --color-brand-visited: var(--dr-link);
+  --color-link: var(--dr-link);
+  --color-link--hover: var(--dr-hot);
+  --color-link--visited: var(--dr-link);
+  --color-link--visited--hover: var(--dr-hot);
+  --color-link-underline: var(--dr-line-strong);
+  --color-link-underline--hover: var(--dr-flame);
+  --color-link-underline--visited: var(--dr-line-strong);
+  --color-link-underline--visited--hover: var(--dr-flame);
+
+  --color-highlight-on-target: var(--dr-mark);
+  --color-highlighted-background: var(--dr-mark);
+  --color-highlighted-text: var(--dr-ink);
+  --color-problematic: var(--dr-danger);
+
+  --color-inline-code-background: var(--dr-sunken);
+  --color-code-background: var(--dr-paper);
+  --color-code-foreground: var(--dr-ink);
+
+  --color-admonition-background: var(--dr-paper);
+  --color-card-background: var(--dr-paper);
+  --color-card-border: var(--dr-line);
+  --color-card-marginals-background: var(--dr-sunken);
+  --color-table-border: var(--dr-line);
+  --color-table-header-background: var(--dr-sunken);
+
+  --color-sidebar-background: var(--dr-well);
+  --color-sidebar-background-border: var(--dr-line);
+  --color-sidebar-brand-text: var(--dr-ink);
+  --color-sidebar-caption-text: var(--dr-muted);
+  --color-sidebar-link-text: var(--dr-body);
+  --color-sidebar-link-text--top-level: var(--dr-body);
+  --color-sidebar-item-background--hover: transparent;
+  --color-sidebar-search-background: var(--dr-paper);
+  --color-sidebar-search-background--focus: var(--dr-paper);
+  --color-sidebar-search-border: var(--dr-line-strong);
+  --color-sidebar-search-icon: var(--dr-muted);
+
+  --color-toc-background: var(--dr-canvas);
+  --color-toc-title-text: var(--dr-ink);
+  --color-toc-item-text: var(--dr-muted);
+  --color-toc-item-text--hover: var(--dr-ink);
+  --color-toc-item-text--active: var(--dr-ink);
+
+  --color-header-background: var(--dr-well);
+  --color-header-border: var(--dr-line);
+  --color-header-text: var(--dr-ink);
+
+  --color-announcement-background: var(--dr-ink);
+  --color-announcement-text: var(--dr-canvas);
+
+  --color-guilabel-background: var(--dr-paper);
+  --color-guilabel-border: var(--dr-line-strong);
+  --color-guilabel-text: var(--dr-ink);
+
+  --admonition-font-size: 0.9375rem;
+  --admonition-title-font-size: 0.8125rem;
+  --sidebar-item-font-size: 0.9375rem;
+  --sidebar-caption-font-size: 0.8125rem;
+  --toc-font-size: 0.8125rem;
+  --toc-title-font-size: 0.8125rem;
+  --code-font-size: 0.875rem;
+}
+
+/* 4. Type ---------------------------------------------------------------- */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+article {
+  line-height: 1.65;
+}
+
+article p,
+article li,
+article dd {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--dr-ink);
+  font-family: var(--font-stack--headings);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin-bottom: 1.25rem;
+}
+
+h2 {
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin-top: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+h3 {
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: 2.25rem;
+}
+
+h4,
+h5,
+h6 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+@media (max-width: 46em) {
+  h1 {
+    font-size: 2.125rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+}
+
+article strong,
+article b {
+  color: var(--dr-ink);
+  font-weight: 650;
+}
+
+/* The "#" beside a heading: quiet until its heading is hovered, then hot. */
+a.headerlink {
+  color: var(--dr-line-strong);
+  font-family: var(--font-stack--monospace);
+  font-weight: 500;
+  margin-left: 0.35em;
+}
+
+a.headerlink:hover,
+a.headerlink:focus-visible {
+  color: var(--dr-hot);
+}
+
+/* 5. Links, selection, focus --------------------------------------------- */
+
+article a:not(.headerlink) {
+  font-weight: 500;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  transition: color 0.12s ease, text-decoration-color 0.12s ease;
+}
+
+article a:not(.headerlink):hover {
+  text-decoration-thickness: 2px;
+}
+
+::selection {
+  background: var(--dr-sun);
+  color: #1b2a21;
+}
+
+:focus-visible {
+  outline: 2px solid var(--dr-focus);
+  outline-offset: 2px;
+  border-radius: var(--dr-radius-small);
+}
+
+/* 6. Buttons --------------------------------------------------------------
+   The one place the look shows off. A button stands on a lip of its own
+   darker shade, rises a pixel when the pointer arrives and sinks flush when
+   pressed. Use .dr-button on an <a> or a <button>; add --primary for the one
+   action a page most wants taken. */
+
+.dr-button,
+article a.dr-button {
+  --_face: var(--dr-paper);
+  --_edge: var(--dr-line-strong);
+  --_text: var(--dr-ink);
+
+  align-items: center;
+  background: var(--_face);
+  border: 1.5px solid var(--_edge);
+  border-radius: var(--dr-radius);
+  box-shadow: 0 var(--dr-lip) 0 0 var(--_edge);
+  color: var(--_text);
+  cursor: pointer;
+  display: inline-flex;
+  font: 650 0.9375rem/1.2 var(--font-stack);
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  text-decoration: none;
+  transform: translateY(0);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  user-select: none;
+}
+
+.dr-button:hover,
+article a.dr-button:hover {
+  box-shadow: 0 calc(var(--dr-lip) + 1px) 0 0 var(--_edge);
+  color: var(--_text);
+  transform: translateY(-1px);
+}
+
+.dr-button:active,
+article a.dr-button:active {
+  box-shadow: 0 0 0 0 var(--_edge);
+  transform: translateY(var(--dr-lip));
+}
+
+.dr-button--primary,
+article a.dr-button--primary {
+  --_face: var(--dr-flame);
+  --_edge: var(--dr-flame-deep);
+  --_text: var(--dr-on-flame);
+}
+
+/* 7. Sidebar ---------------------------------------------------------------- */
+
+.dr-brand {
+  align-items: center;
+  flex-direction: row;
+  gap: 0.7rem;
+  padding: 1.25rem 1rem 0.75rem;
+}
+
+.dr-brand__mark {
+  flex: none;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.dr-brand:hover .dr-brand__mark {
+  transform: rotate(-8deg) translateY(-2px);
+}
+
+.dr-brand__tile {
+  fill: var(--dr-flame);
+  stroke: var(--dr-flame-deep);
+  stroke-width: 4;
+}
+
+.dr-brand__rocket {
+  fill: none;
+  stroke: #1b2a21;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 15;
+}
+
+.dr-brand__hull {
+  fill: #fffdf5;
+}
+
+.dr-brand__trim {
+  fill: #ffc93c;
+}
+
+.dr-brand__port {
+  fill: #1b2a21;
+  stroke: none;
+}
+
+.dr-brand__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.dr-brand .sidebar-brand-text {
+  font-family: var(--font-stack--headings);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.dr-brand__version {
+  color: var(--dr-muted);
+  font-family: var(--font-stack--monospace);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.sidebar-search-container {
+  background: transparent;
+  margin: 0.5rem 0.75rem 0;
+}
+
+.sidebar-search-container::before {
+  left: 0.6rem;
+  pointer-events: none;
+  z-index: 11; /* over the input, which Furo lifts to 10 */
+}
+
+.sidebar-search {
+  background: var(--color-sidebar-search-background);
+  border: 1.5px solid var(--color-sidebar-search-border);
+  border-radius: var(--dr-radius);
+  color: var(--dr-ink);
+  font-family: var(--font-stack);
+  padding-left: 2.2rem;
+}
+
+.sidebar-search::placeholder {
+  color: var(--dr-muted);
+  opacity: 1;
+}
+
+.sidebar-search:focus {
+  outline: 2px solid var(--dr-focus);
+  outline-offset: 1px;
+}
+
+.sidebar-tree {
+  margin-top: 1rem;
+  padding: 0 0.5rem;
+}
+
+/* Sentence case, the way the page titles are written. */
+.sidebar-tree .caption,
+.sidebar-tree :not(.caption) > .caption-text {
+  color: var(--dr-muted);
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-top: 1.25rem;
+  padding: 0.35rem 0.6rem;
+  text-transform: none;
+}
+
+.sidebar-tree .reference {
+  border: 1.5px solid transparent;
+  border-radius: var(--dr-radius);
+  font-weight: 500;
+  margin: 1px 0;
+  padding: 0.5rem 0.6rem;
+  transition: color 0.12s ease;
+}
+
+.sidebar-tree .reference:hover {
+  color: var(--dr-hot);
+}
+
+/* The page you are on is the pressed key in the row. */
+.sidebar-tree .current-page > .reference {
+  background: var(--dr-paper);
+  border-color: var(--dr-line-strong);
+  box-shadow: 0 2px 0 0 var(--dr-line-strong);
+  color: var(--dr-ink);
+  font-weight: 650;
+}
+
+/* 8. On-this-page list ------------------------------------------------------- */
+
+.toc-title {
+  font-family: var(--font-stack--headings);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.toc-tree {
+  line-height: 1.35;
+}
+
+/* A flame-coloured tick beside the section in view. */
+.toc-tree li.scroll-current > .reference {
+  box-shadow: -4px 0 0 0 var(--dr-canvas), -7px 0 0 0 var(--dr-flame);
+  font-weight: 600;
+}
+
+.toc-tree .reference:hover {
+  color: var(--dr-hot);
+}
+
+/* 9. Code --------------------------------------------------------------------
+   A sample sits on paper inside a hairline, and says what it is on a tab at
+   its top-left corner. Notes (section 10) carry the same tab. */
+
+code.literal,
+article code.docutils.literal {
+  background: var(--dr-sunken);
+  border: 0;
+  border-radius: var(--dr-radius-small);
+  color: var(--dr-ink);
+  font-size: 0.875em;
+  padding: 0.12em 0.36em;
+}
+
+a > code.literal {
+  color: inherit;
+}
+
+article div[class*="highlight-"],
+article div[class^="highlight"] {
+  position: relative;
+}
+
+article div[class*="highlight-"] {
+  margin: 1.5rem 0;
+}
+
+.highlight {
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line);
+  border-radius: var(--dr-radius);
+}
+
+.highlight pre {
+  font-feature-settings: normal;
+  line-height: 1.6;
+  padding: 1rem 1.1rem;
+}
+
+div[class*="highlight-"]:is(
+    .highlight-sh,
+    .highlight-bash,
+    .highlight-shell,
+    .highlight-console,
+    .highlight-python,
+    .highlight-html,
+    .highlight-html\+django,
+    .highlight-django,
+    .highlight-css,
+    .highlight-yaml,
+    .highlight-json,
+    .highlight-toml,
+    .highlight-js,
+    .highlight-javascript,
+    .highlight-ini,
+    .highlight-sql
+  ) {
+  margin-top: 2.1rem;
+}
+
+div[class*="highlight-"]:is(
+    .highlight-sh,
+    .highlight-bash,
+    .highlight-shell,
+    .highlight-console,
+    .highlight-python,
+    .highlight-html,
+    .highlight-html\+django,
+    .highlight-django,
+    .highlight-css,
+    .highlight-yaml,
+    .highlight-json,
+    .highlight-toml,
+    .highlight-js,
+    .highlight-javascript,
+    .highlight-ini,
+    .highlight-sql
+  )::before {
+  background: var(--dr-sunken);
+  border: 1.5px solid var(--dr-line);
+  border-radius: var(--dr-radius-small);
+  color: var(--dr-body);
+  content: var(--dr-kind);
+  font: 600 0.75rem/1 var(--font-stack);
+  left: 0.8rem;
+  padding: 0.3rem 0.5rem;
+  position: absolute;
+  top: 0;
+  transform: translateY(-55%);
+  z-index: 1;
+}
+
+.highlight-sh,
+.highlight-bash,
+.highlight-shell,
+.highlight-console {
+  --dr-kind: "Terminal";
+}
+
+.highlight-python {
+  --dr-kind: "Python";
+}
+
+.highlight-html {
+  --dr-kind: "HTML";
+}
+
+.highlight-html\+django,
+.highlight-django {
+  --dr-kind: "Django template";
+}
+
+.highlight-css {
+  --dr-kind: "CSS";
+}
+
+.highlight-yaml {
+  --dr-kind: "YAML";
+}
+
+.highlight-json {
+  --dr-kind: "JSON";
+}
+
+.highlight-toml {
+  --dr-kind: "TOML";
+}
+
+.highlight-js,
+.highlight-javascript {
+  --dr-kind: "JavaScript";
+}
+
+.highlight-ini {
+  --dr-kind: "INI";
+}
+
+.highlight-sql {
+  --dr-kind: "SQL";
+}
+
+/* The copy button is a small key in the corner of the sample. */
+.highlight button.copybtn {
+  align-items: center;
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line-strong);
+  border-radius: var(--dr-radius-small);
+  box-shadow: 0 2px 0 0 var(--dr-line-strong);
+  color: var(--dr-body);
+  display: flex;
+  height: 1.9rem;
+  justify-content: center;
+  padding: 0;
+  right: 0.5rem;
+  top: 0.5rem;
+  transition: opacity 0.15s ease, transform 0.08s ease, box-shadow 0.08s ease;
+  width: 1.9rem;
+}
+
+.highlight button.copybtn:hover {
+  background: var(--dr-paper);
+  color: var(--dr-hot);
+}
+
+.highlight button.copybtn:active {
+  box-shadow: 0 0 0 0 var(--dr-line-strong);
+  transform: translateY(2px);
+}
+
+/* The extension removes the outline, which leaves keyboard users guessing. */
+.highlight button.copybtn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--dr-focus);
+  outline-offset: 2px;
+}
+
+.highlight button.copybtn.success {
+  border-color: var(--dr-tip);
+  box-shadow: 0 2px 0 0 var(--dr-tip);
+  color: var(--dr-tip);
+}
+
+.highlight button.copybtn svg {
+  height: 1.05rem;
+  padding: 0;
+  stroke: currentColor;
+  width: 1.05rem;
+}
+
+@media (hover: none) {
+  .highlight button.copybtn {
+    opacity: 1;
+  }
+}
+
+kbd:not(.compound) {
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line-strong);
+  border-radius: var(--dr-radius-small);
+  box-shadow: 0 2px 0 0 var(--dr-line-strong);
+  color: var(--dr-ink);
+  font-family: var(--font-stack--monospace);
+  padding: 0.1em 0.4em;
+}
+
+/* 10. Notes and other labelled boxes ------------------------------------- */
+
+/* The doubled class is deliberate, here and below: Furo styles each kind of
+   note with two- and three-class selectors, and these have to outrank them. */
+.admonition.admonition,
+.topic {
+  --_accent: var(--dr-note);
+  --_soft: var(--dr-note-soft);
+
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line);
+  border-radius: var(--dr-radius);
+  box-shadow: none;
+  color: var(--dr-body);
+  margin: 2.1rem 0 1.5rem;
+  overflow: visible;
+  padding: 1.1rem 1.1rem 0.9rem;
+  position: relative;
+}
+
+.admonition > :last-child,
+.topic > :last-child {
+  margin-bottom: 0;
+}
+
+.admonition > p.admonition-title + *,
+.topic > p.topic-title + * {
+  margin-top: 0;
+}
+
+/* The title is a tab on the box's top edge, in the colour of its kind. */
+.admonition.admonition > p.admonition-title,
+.topic > p.topic-title {
+  align-items: center;
+  background: var(--_soft);
+  border: 1.5px solid var(--_accent);
+  border-radius: var(--dr-radius-small);
+  color: var(--dr-ink);
+  display: inline-flex;
+  font: 650 0.75rem/1 var(--font-stack);
+  gap: 0.35rem;
+  left: 0.8rem;
+  margin: 0;
+  padding: 0.3rem 0.55rem 0.3rem 0.45rem;
+  position: absolute;
+  top: 0;
+  transform: translateY(-55%);
+}
+
+.admonition.admonition > p.admonition-title::before,
+.topic > p.topic-title::before {
+  background-color: var(--_accent);
+  flex: none;
+  height: 0.85rem;
+  left: auto;
+  position: static;
+  width: 0.85rem;
+}
+
+.admonition.note,
+.admonition.seealso,
+.admonition.important {
+  --_accent: var(--dr-note);
+  --_soft: var(--dr-note-soft);
+}
+
+.admonition.tip,
+.admonition.hint {
+  --_accent: var(--dr-tip);
+  --_soft: var(--dr-tip-soft);
+}
+
+.admonition.warning,
+.admonition.caution,
+.admonition.attention,
+.admonition.admonition-todo {
+  --_accent: var(--dr-warn);
+  --_soft: var(--dr-warn-soft);
+}
+
+.admonition.danger,
+.admonition.error {
+  --_accent: var(--dr-danger);
+  --_soft: var(--dr-danger-soft);
+}
+
+.admonition .highlight {
+  background: var(--dr-canvas);
+}
+
+/* versionadded / versionchanged / deprecated */
+div.versionadded,
+div.versionchanged,
+div.deprecated,
+div.versionremoved {
+  border-left-width: 3px;
+  border-radius: 0;
+}
+
+blockquote {
+  background: transparent;
+  border-left: 3px solid var(--dr-sun);
+  color: var(--dr-body);
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0.25rem 1.1rem;
+}
+
+/* 11. Tables, lists, rules ------------------------------------------------ */
+
+/* Furo leaves room around a table for a shadow this one does not cast. */
+[role="main"] .table-wrapper.container {
+  padding: 0 0 0.75rem;
+}
+
+table.docutils {
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line);
+  border-collapse: separate;
+  border-radius: var(--dr-radius);
+  border-spacing: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+table.docutils th,
+table.docutils td {
+  border: 0;
+  border-bottom: 1px solid var(--dr-line);
+  padding: 0.65rem 0.9rem;
+  vertical-align: top;
+}
+
+table.docutils tr:last-child > td {
+  border-bottom: 0;
+}
+
+table.docutils th {
+  background: var(--dr-sunken);
+  color: var(--dr-ink);
+  font-weight: 650;
+  text-align: left;
+}
+
+table.docutils td code.literal {
+  white-space: nowrap;
+}
+
+article ul > li::marker {
+  color: var(--dr-hot);
+}
+
+article ol > li::marker {
+  color: var(--dr-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+hr.docutils {
+  background: none;
+  border: 0;
+  border-top: 2px dashed var(--dr-line);
+  height: 0;
+  margin: 2.5rem 0;
+}
+
+/* 12. Page chrome ------------------------------------------------------------ */
+
+.mobile-header .brand {
+  font-family: var(--font-stack--headings);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.content-icon-container .theme-toggle,
+.content-icon-container .toc-overlay-icon .icon,
+.content-icon-container .edit-this-page,
+.content-icon-container .view-this-page {
+  border-radius: var(--dr-radius-small);
+}
+
+.theme-toggle svg,
+.content-icon-container svg {
+  color: var(--dr-muted);
+}
+
+.theme-toggle:hover svg {
+  color: var(--dr-hot);
+}
+
+/* Previous and next are two keys at the foot of the page. */
+.related-pages {
+  gap: 1rem;
+}
+
+.related-pages a {
+  background: var(--dr-paper);
+  border: 1.5px solid var(--dr-line-strong);
+  border-radius: var(--dr-radius);
+  box-shadow: 0 var(--dr-lip) 0 0 var(--dr-line-strong);
+  box-sizing: border-box;
+  max-width: calc(50% - 0.5rem);
+  padding: 0.75rem 1rem;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.related-pages a:hover {
+  box-shadow: 0 calc(var(--dr-lip) + 1px) 0 0 var(--dr-line-strong);
+  transform: translateY(-1px);
+}
+
+.related-pages a:active {
+  box-shadow: 0 0 0 0 var(--dr-line-strong);
+  transform: translateY(var(--dr-lip));
+}
+
+.related-pages a .page-info .context {
+  color: var(--dr-muted);
+  font-size: 0.8125rem;
+}
+
+.related-pages a .page-info .title {
+  color: var(--dr-ink);
+  font-family: var(--font-stack--headings);
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.related-pages a:hover .page-info .title {
+  color: var(--dr-hot);
+  text-decoration: none;
+}
+
+.related-pages a svg.furo-related-icon > use {
+  color: var(--dr-muted);
+}
+
+@media (max-width: 46em) {
+  .related-pages {
+    flex-direction: column-reverse;
+  }
+
+  .related-pages a {
+    max-width: 100%;
+  }
+}
+
+footer {
+  margin-top: 3rem;
+}
+
+.bottom-of-page {
+  border-top: 2px dashed var(--dr-line);
+  color: var(--dr-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+
+.bottom-of-page a {
+  color: var(--dr-body);
+  text-decoration-color: var(--dr-line-strong);
+  text-underline-offset: 0.2em;
+}
+
+.bottom-of-page a:hover {
+  color: var(--dr-hot);
+  text-decoration-color: var(--dr-flame);
+}
+
+.bottom-of-page .left-details {
+  font-size: inherit;
+}
+
+.dr-footer-links {
+  display: flex;
+  gap: 1.1rem;
+  font-weight: 500;
+}
+
+a.back-to-top.muted-link,
+a.back-to-top.muted-link:hover {
+  background: var(--dr-ink);
+  border-radius: 999px;
+  box-shadow: none;
+  color: var(--dr-canvas);
+  font-weight: 600;
+  padding: 0.5rem 0.9rem 0.5rem 0.6rem;
+}
+
+.back-to-top svg {
+  fill: currentColor;
+}
+
+.back-to-top span {
+  margin-left: 0.3rem;
+}
+
+/* 13. Search results ----------------------------------------------------------- */
+
+#search-results .search li {
+  border-bottom: 2px dashed var(--dr-line);
+  border-top: 0;
+  padding: 1rem 0;
+}
+
+#search-results .search li > a:first-child {
+  color: var(--dr-ink);
+  font-family: var(--font-stack--headings);
+  font-size: 1.125rem;
+  font-weight: 750;
+}
+
+#search-results .context {
+  color: var(--dr-muted);
+}
+
+span.highlighted {
+  border-radius: 3px;
+  padding: 0 0.1em;
+}
+
+/* 14. Print and reduced motion ------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-button,
+  .dr-brand__mark,
+  .related-pages a,
+  .highlight button.copybtn {
+    transition: none;
+  }
+}
+
+@media print {
+  .dr-button,
+  .related-pages a {
+    box-shadow: none;
+  }
+}

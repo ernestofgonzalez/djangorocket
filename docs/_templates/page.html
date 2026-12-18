@@ -1,0 +1,52 @@
+{#- Furo's page, with two changes: the two fonts every page opens with are
+    preloaded, and the footer's last line is ours. -#}
+{% extends "!page.html" %}
+
+{% block extrahead -%}
+<link rel="preload" href="{{ pathto('_static/fonts/geist-latin-wght-normal.woff2', 1) }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ pathto('_static/fonts/bricolage-grotesque-latin-opsz-normal.woff2', 1) }}" as="font" type="font/woff2" crossorigin>
+{{ super() }}
+{%- endblock %}
+
+{% block footer %}
+<div class="related-pages">
+  {% if next -%}
+  <a class="next-page" href="{{ next.link }}">
+    <div class="page-info">
+      <div class="context"><span>{{ _("Next") }}</span></div>
+      <div class="title">{{ next.title }}</div>
+    </div>
+    <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+  </a>
+  {%- endif %}
+  {% if prev -%}
+  <a class="prev-page" href="{{ prev.link }}">
+    <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+    <div class="page-info">
+      <div class="context"><span>{{ _("Previous") }}</span></div>
+      {% if prev.link == pathto(master_doc) %}
+      <div class="title">{{ _("Home") }}</div>
+      {% else %}
+      <div class="title">{{ prev.title }}</div>
+      {% endif %}
+    </div>
+  </a>
+  {%- endif %}
+</div>
+<div class="bottom-of-page">
+  <div class="left-details">
+    {%- if show_copyright %}
+    <div class="copyright">Copyright &#169; {{ copyright|e }}</div>
+    {%- endif %}
+    Released under the <a href="{{ repository_url }}/blob/main/LICENSE.md">Apache License 2.0</a>.
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a href="https://github.com/pradyunsg/furo">Furo</a>.
+  </div>
+  <div class="right-details">
+    <div class="dr-footer-links">
+      <a href="{{ repository_url }}">GitHub</a>
+      <a href="{{ pypi_url }}">PyPI</a>
+      <a href="{{ pathto('changelog') }}">Changelog</a>
+    </div>
+  </div>
+</div>
+{% endblock footer %}
